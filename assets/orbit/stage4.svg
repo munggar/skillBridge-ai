@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="71" viewBox="0 0 24 71" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Stage 4 marker">
+<g id="Vector">
+<path d="M12 0V14Z" fill="#102349"/>
+<path d="M12 0V14" stroke-width="1.5" stroke="#CFD2D8"/>
+</g>
+<path id="Vector_2" d="M12 21C15.866 21 19 17.866 19 14C19 10.134 15.866 7 12 7C8.13401 7 5 10.134 5 14C5 17.866 8.13401 21 12 21Z" fill="#F8F5EE" stroke-width="2" stroke="#795110"/>
+<path id="Vector_3" d="M12 16.6C13.4359 16.6 14.6 15.4359 14.6 14C14.6 12.5641 13.4359 11.4 12 11.4C10.5641 11.4 9.4 12.5641 9.4 14C9.4 15.4359 10.5641 16.6 12 16.6Z" fill="#795110"/>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+project_id = "skillbridge-ai"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:5000", "http://localhost:3000"]
+enable_signup = true
+
+[auth.email]
+enabled = true
+otp_length = 8
+double_confirm_changes = true
+enable_confirmations = true
+secure_password_change = true
+
+[functions.ai-health]
+verify_jwt = true
+
+[functions.career-agent]
+verify_jwt = true
+
+[functions.agent-action]
+verify_jwt = true
+
+[functions.skill-analysis]
+verify_jwt = true
+
+[functions.application-status]
+verify_jwt = true

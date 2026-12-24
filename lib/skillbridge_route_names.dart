@@ -1,0 +1,33 @@
+/// Route names shared by the app router and screens that navigate between them.
+abstract final class SkillBridgeRouteNames {
+  static const orbit = '/orbit';
+  static const splash = '/splash';
+  static const onboarding = '/onboarding';
+  static const signup = '/signup';
+  static const login = '/login';
+  static const emailVerification = '/email-verification';
+  static const profileSetup = '/profile-setup';
+  static const evidenceReview = '/evidence-review';
+  static const careerGoal = '/career-goal';
+  static const skillAnalysis = '/skill-analysis';
+  static const skillGap = '/skill-gap';
+  static const home = '/home';
+  static const roadmap = '/roadmap';
+  static const opportunities = '/opportunities';
+  static const activity = '/activity';
+  static const profilePrivacy = '/profile-privacy';
+  static const opportunitySearch = '/opportunity-search';
+  static const opportunityDetail = '/opportunity-detail';
+  static const skillMatch = '/skill-match';
+  static const applicationAssistant = '/application-assistant';
+  static const applicationApproval = '/application-approval';
+  static const applicationTracking = '/application-tracking';
+  static const missionDetail = '/mission-detail';
+  static const missionApproval = '/mission-approval';
+  static const approvalEdit = '/approval-edit';
+  static const notifications = '/notifications';
+  static const evidenceHistory = '/evidence-history';
+  static const forgotPassword = '/forgot-password';
+  static const recoveryCode = '/recovery-code';
+  static const careerBridge = '/careerbridge';
+}
