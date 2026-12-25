@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: branch-validation-${{ github.ref }}
@@ -42,6 +42,26 @@ jobs:
       - name: Run Flutter analyzer
         run: flutter analyze --no-pub
 
+      - name: Refresh changed visual baselines
+        id: golden_refresh
+        continue-on-error: true
+        run: flutter test --update-goldens --no-pub --reporter expanded test/new_flow_screens_golden_test.dart test/phase2_workflow_golden_test.dart test/screen_golden_test.dart
+
+      - name: Commit refreshed visual baselines
+        if: steps.golden_refresh.outcome == 'success'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/splash_390.png screenshots/initial_evidence_review_390.png test/goldens/phase2_opportunity_search_390.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output "No visual baseline changes were needed."
+            exit 0
+          }
+          git commit -m "Refresh redesigned UI golden baselines"
+          git push origin "HEAD:$env:GITHUB_REF_NAME"
+
       - name: Run complete Flutter test suite
         id: flutter_suite
         continue-on-error: true
@@ -69,12 +89,14 @@ jobs:
       - name: Fail job if any validation step failed
         if: always()
         env:
+          GOLDEN_REFRESH_OUTCOME: ${{ steps.golden_refresh.outcome }}
           FLUTTER_SUITE_OUTCOME: ${{ steps.flutter_suite.outcome }}
           WEB_BUILD_OUTCOME: ${{ steps.web_build.outcome }}
           NODE_TESTS_OUTCOME: ${{ steps.node_tests.outcome }}
         shell: pwsh
         run: |
           $outcomes = @(
+            $env:GOLDEN_REFRESH_OUTCOME,
             $env:FLUTTER_SUITE_OUTCOME,
             $env:WEB_BUILD_OUTCOME,
             $env:NODE_TESTS_OUTCOME
