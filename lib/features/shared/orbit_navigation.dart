@@ -28,101 +28,103 @@ class OrbitNav extends StatelessWidget {
       top: false,
       child: Center(
         child: Container(
-        constraints: const BoxConstraints(minHeight: 72, maxWidth: 640),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 8,
-        ),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xffe5ebf5))),
-        ),
-        child: Row(
-          children: [
-            for (final (id, label, icon, route) in tabs)
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    final active = selected == id;
-                    final color = active
-                        ? const Color(0xff2457c5)
-                        : const Color(0xff71809a);
-                    void open() {
-                      if (ModalRoute.of(context)?.settings.name == route) {
-                        return;
-                      }
-                      if (route == R.careerBridge) {
-                        Navigator.pushNamed(context, route);
-                      } else {
-                        Navigator.pushReplacementNamed(context, route);
-                      }
-                    }
+          constraints: const BoxConstraints(minHeight: 72, maxWidth: 640),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xFFE5EBF5))),
+          ),
+          child: Row(
+            children: [
+              for (final (id, label, icon, route) in tabs)
+                Expanded(
+                  child: Builder(
+                    builder: (context) {
+                      final active = selected == id;
+                      final color = active
+                          ? const Color(0xFF2457C5)
+                          : const Color(0xFF71809A);
 
-                    return Semantics(
-                      button: true,
-                      selected: active,
-                      label: label,
-                      onTap: open,
-                      excludeSemantics: true,
-                      child: InkWell(
+                      void open() {
+                        if (ModalRoute.of(context)?.settings.name == route) {
+                          return;
+                        }
+                        if (route == R.careerBridge) {
+                          Navigator.pushNamed(context, route);
+                        } else {
+                          Navigator.pushReplacementNamed(context, route);
+                        }
+                      }
+
+                      return Semantics(
+                        button: true,
+                        selected: active,
+                        label: label,
                         onTap: open,
-                        borderRadius: BorderRadius.circular(18),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          curve: Curves.easeOutCubic,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          decoration: BoxDecoration(
-                            color: active ? const Color(0xffedf3ff) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                width: 36,
-                                height: 30,
-                                decoration: BoxDecoration(
-                                  color: active ? Colors.white : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(11),
-                                ),
-                                child: Center(
-                                  child: SvgPicture.asset(
-                                'assets/orbit/${active && id == 5 ? "kikoActive" : icon}.svg',
-                                    width: 20,
-                                    height: 20,
-                                    colorFilter: ColorFilter.mode(
-                                      color,
-                                      BlendMode.srcIn,
+                        excludeSemantics: true,
+                        child: InkWell(
+                          onTap: open,
+                          borderRadius: BorderRadius.circular(18),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? const Color(0xFFEDF3FF)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  width: 36,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    color: active
+                                        ? Colors.white
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(11),
+                                  ),
+                                  child: Center(
+                                    child: SvgPicture.asset(
+                                      'assets/orbit/${active && id == 5 ? "kikoActive" : icon}.svg',
+                                      width: 20,
+                                      height: 20,
+                                      colorFilter: ColorFilter.mode(
+                                        color,
+                                        BlendMode.srcIn,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'SourceSans3',
-                                  fontSize: 12,
-                                  height: 16 / 12,
-                                  letterSpacing: 0,
-                                  fontWeight: active
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: color,
+                                const SizedBox(height: 3),
+                                Text(
+                                  label,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'SourceSans3',
+                                    fontSize: 12,
+                                    height: 16 / 12,
+                                    letterSpacing: 0,
+                                    fontWeight: active
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: color,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     ),
