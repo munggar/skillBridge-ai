@@ -596,7 +596,7 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: SbSpacing.sm),
+            padding: SbSpacing.pagePadding(context, top: 0, bottom: SbSpacing.sm),
             child: _Footer(
               label: 'Mulai perjalanan',
               dark: true,
