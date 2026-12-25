@@ -259,7 +259,7 @@ class _ApplicationAssistantScreenState
         }
         if (_loadingRecord ||
             snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Memuat informasi lamaran…');
         }
         if (snapshot.hasError || snapshot.data == null) {
           return WorkflowErrorState(
@@ -551,7 +551,7 @@ class _ApplicationApprovalScreenState extends State<ApplicationApprovalScreen> {
   @override
   Widget build(BuildContext context) => WorkflowScaffold(
     title: 'Pusat persetujuan',
-    selectedTab: 3,
+    selectedTab: 2,
     footer: WorkflowBottomAction(
       label: _busy
           ? 'Menyimpan…'
@@ -833,8 +833,9 @@ class ApplicationTrackingScreen extends StatelessWidget {
               const WorkflowHero('Lacak drafmu.', size: 32),
               const SizedBox(height: 8),
               const WorkflowEmptyState(
-                title: 'Belum ada draf lamaran',
-                description: 'Siapkan draf dari detail peluang. Status employer belum ditampilkan karena belum ada bukti eksternal.',
+                title: 'Belum ada draf',
+                description: 'Pilih peluang untuk mulai menyiapkan lamaran.',
+                icon: Icons.edit_document,
               ),
               const SizedBox(height: 10),
               WorkflowPrimaryButton(
