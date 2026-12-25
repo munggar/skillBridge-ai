@@ -219,6 +219,297 @@ class WorkflowHero extends StatelessWidget {
   );
 }
 
+/// A short, one-shot scramble reveal for a hero heading.
+class WorkflowScrambleText extends StatefulWidget {
+  const WorkflowScrambleText(
+    this.text, {
+    super.key,
+    this.style,
+    this.maxLines,
+    this.textAlign,
+    this.duration = const Duration(milliseconds: 720),
+  });
+
+  final String text;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextAlign? textAlign;
+  final Duration duration;
+
+  @override
+  State<WorkflowScrambleText> createState() => _WorkflowScrambleTextState();
+}
+
+class _WorkflowScrambleTextState extends State<WorkflowScrambleText>
+    with SingleTickerProviderStateMixin {
+  static const _glyphs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  )..forward();
+
+  @override
+  void didUpdateWidget(covariant WorkflowScrambleText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) {
+      _controller.duration = widget.duration;
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _frame(double progress) {
+    final visible = (progress * widget.text.length).floor();
+    final phase = (progress * 41).floor();
+    final output = StringBuffer();
+    for (var i = 0; i < widget.text.length; i++) {
+      final char = widget.text[i];
+      if (i < visible || !RegExp(r'[A-Za-z0-9]').hasMatch(char)) {
+        output.write(char);
+      } else {
+        output.write(_glyphs[(i * 11 + phase * 7) % _glyphs.length]);
+      }
+    }
+    return output.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      label: widget.text,
+      child: ExcludeSemantics(
+        child: reduceMotion
+            ? Text(
+                widget.text,
+                maxLines: widget.maxLines,
+                textAlign: widget.textAlign,
+                style: widget.style,
+              )
+            : AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) => Text(
+                  _frame(_controller.value),
+                  maxLines: widget.maxLines,
+                  textAlign: widget.textAlign,
+                  style: widget.style,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// Counts up when a dashboard value changes, without jumping on rebuilds.
+class WorkflowNumberTicker extends StatefulWidget {
+  const WorkflowNumberTicker({
+    super.key,
+    required this.value,
+    this.prefix = '',
+    this.suffix = '',
+    this.style,
+    this.duration = const Duration(milliseconds: 680),
+  });
+
+  final int value;
+  final String prefix;
+  final String suffix;
+  final TextStyle? style;
+  final Duration duration;
+
+  @override
+  State<WorkflowNumberTicker> createState() => _WorkflowNumberTickerState();
+}
+
+class _WorkflowNumberTickerState extends State<WorkflowNumberTicker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
+  late Animation<double> _count;
+  double _from = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _count = Tween<double>(
+      begin: 0,
+      end: widget.value.toDouble(),
+    ).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    );
+    _controller.forward();
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkflowNumberTicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _from = _count.value;
+      _controller.duration = widget.duration;
+      _count = Tween<double>(
+        begin: _from,
+        end: widget.value.toDouble(),
+      ).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+      );
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = widget.style ??
+        const TextStyle(
+          fontFamily: 'PlusJakartaSans',
+          fontSize: 23,
+          fontWeight: FontWeight.w800,
+          color: SbColors.ink,
+        );
+    if (MediaQuery.of(context).disableAnimations) {
+      return Text(
+        '${widget.prefix}${widget.value}${widget.suffix}',
+        style: textStyle,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+      );
+    }
+    return AnimatedBuilder(
+      animation: _count,
+      builder: (context, child) => Text(
+        '${widget.prefix}${_count.value.round()}${widget.suffix}',
+        style: textStyle,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+      ),
+    );
+  }
+}
+
+/// Three layered cards with restrained motion and swipe-to-cycle interaction.
+class WorkflowStackingCards extends StatefulWidget {
+  const WorkflowStackingCards({
+    super.key,
+    required this.cards,
+    this.height = 150,
+    this.hint = 'Geser kartu untuk melihat ringkasan lainnya',
+  });
+
+  final List<Widget> cards;
+  final double height;
+  final String hint;
+
+  @override
+  State<WorkflowStackingCards> createState() => _WorkflowStackingCardsState();
+}
+
+class _WorkflowStackingCardsState extends State<WorkflowStackingCards> {
+  int _active = 0;
+
+  void _advance(int direction) {
+    if (widget.cards.length < 2) return;
+    setState(() {
+      _active = (_active + direction + widget.cards.length) % widget.cards.length;
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkflowStackingCards oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.cards.length != oldWidget.cards.length) {
+      _active = 0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.cards.isEmpty) return const SizedBox.shrink();
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final layers = widget.cards.length < 3 ? widget.cards.length : 3;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: widget.cards.length > 1,
+          label: 'Kartu ${_active + 1} dari ${widget.cards.length}. ${widget.hint}',
+          child: GestureDetector(
+            onTap: () => _advance(1),
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              if (velocity.abs() < 100) return;
+              _advance(velocity < 0 ? 1 : -1);
+            },
+            child: SizedBox(
+              height: widget.height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (var layer = layers - 1; layer >= 0; layer--)
+                    AnimatedPositioned(
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 420),
+                      curve: Curves.easeOutCubic,
+                      top: layer == 0 ? 14 : (layer == 1 ? 7 : 0),
+                      left: layer * 8,
+                      right: layer * 8,
+                      bottom: 0,
+                      child: AnimatedScale(
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 420),
+                        curve: Curves.easeOutCubic,
+                        scale: layer == 0 ? 1 : 1 - layer * .025,
+                        alignment: Alignment.topCenter,
+                        child: IgnorePointer(
+                          ignoring: layer != 0,
+                          child: widget.cards[(_active + layer) % widget.cards.length],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (widget.cards.length > 1) ...[
+          const SizedBox(height: 7),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < widget.cards.length; i++)
+                AnimatedContainer(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 220),
+                  width: i == _active ? 17 : 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    color: i == _active ? SbColors.teal : const Color(0xFFD5DDE8),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class WorkflowBody extends StatelessWidget {
   const WorkflowBody(
     this.text, {
@@ -667,12 +958,20 @@ class WorkflowProgressRing extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: clamped,
-              strokeWidth: 6,
-              strokeCap: StrokeCap.round,
-              backgroundColor: const Color(0xFFE4EAF1),
-              color: color,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: clamped),
+              duration: MediaQuery.of(context).disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 760),
+              curve: Curves.easeOutCubic,
+              builder: (context, animatedValue, child) =>
+                  CircularProgressIndicator(
+                    value: animatedValue,
+                    strokeWidth: 6,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: const Color(0xFFE4EAF1),
+                    color: color,
+                  ),
             ),
           ),
           Text(
