@@ -737,7 +737,7 @@ class SkillMatchingScreen extends StatelessWidget {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          _MatchCount(value: supported, label: 'Didukung', color: const Color(0xFF2C8A67)),
+                          _MatchCount(value: supported, label: 'Didukung', color: const Color(0xFF2F65C7)),
                           const SizedBox(width: 8),
                           _MatchCount(value: partial, label: 'Sebagian', color: const Color(0xFFD08A27)),
                           const SizedBox(width: 8),
