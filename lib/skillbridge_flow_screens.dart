@@ -278,17 +278,17 @@ void _replace(BuildContext context, String route, {Object? arguments}) =>
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
 
 class _Colors {
-  static const paper = Color(0xFFF6F8FC);
-  static const ink = Color(0xFF172A4D);
-  static const muted = Color(0xFF65758F);
-  static const teal = Color(0xFF2D5DD7);
-  static const indigo = Color(0xFF214BA8);
-  static const mint = Color(0xFFDDE9FF);
-  static const paleMint = Color(0xFFEEF4FF);
-  static const paleBlue = Color(0xFFEDF3FF);
+  static const paper = Color(0xFFF4F7FB);
+  static const ink = Color(0xFF1D2A42);
+  static const muted = Color(0xFF68768C);
+  static const teal = Color(0xFF4168C8);
+  static const indigo = Color(0xFF354F9F);
+  static const mint = Color(0xFFDDECE8);
+  static const paleMint = Color(0xFFEDF5F1);
+  static const paleBlue = Color(0xFFECF1FA);
   static const cloud = Color(0xFFFFFFFF);
-  static const line = Color(0xFFE1E8F2);
-  static const gold = Color(0xFF946019);
+  static const line = Color(0xFFE2E8F0);
+  static const gold = Color(0xFF936A35);
   static const red = Color(0xFFB33C4B);
 }
 
@@ -326,30 +326,42 @@ class _Screen extends StatelessWidget {
     return Scaffold(
       backgroundColor: _Colors.paper,
       resizeToAvoidBottomInset: true,
-      body: Column(
-        children: [
-          if (header case final title?)
-            OrbitHeader(
-              title,
-              back: back,
-              rank: tab != null,
-              brand: title == "Akun",
-            ),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: contentPadding,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: child,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFF8FAFD), Color(0xFFF0F4F9)],
+          ),
+        ),
+        child: Column(
+          children: [
+            if (header case final title?)
+              OrbitHeader(
+                title,
+                back: back,
+                rank: tab != null,
+                brand: title == "Akun",
+              ),
+            Expanded(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                padding: contentPadding,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: child,
+                  ),
                 ),
               ),
             ),
-          ),
-          ?footer,
-          ?bottomControl,
-        ],
+            ?footer,
+            ?bottomControl,
+          ],
+        ),
       ),
     );
   }
@@ -427,12 +439,12 @@ class _Surface extends StatelessWidget {
       border: Border.all(
         color: color == Colors.white ? _Colors.line : Colors.transparent,
       ),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(22),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x09172A4D),
-          blurRadius: 20,
-          offset: Offset(0, 7),
+          color: Color(0x071D2A42),
+          blurRadius: 24,
+          offset: Offset(0, 8),
         ),
       ],
     ),
@@ -463,7 +475,7 @@ class _PrimaryButton extends StatelessWidget {
         foregroundColor: dark ? _Colors.ink : Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       child: Text(
         label,
@@ -1900,9 +1912,9 @@ class HomeScreen extends StatelessWidget {
       children: [
         const _Eyebrow('DASHBOARD · DATA CONTOH'),
         const SizedBox(height: 6),
-        const _Hero('Bangun karier,\nsatu langkah tiap hari.', size: 27),
+        const _Hero('Tumbuh satu langkah\nsetiap hari.', size: 27),
         const SizedBox(height: 4),
-        const _Body('Target karier · Frontend Engineer', size: 14),
+        const _Body('Target · Frontend Engineer', size: 13),
         const SizedBox(height: 14),
         InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -1955,9 +1967,17 @@ class HomeScreen extends StatelessWidget {
                 _ReadinessChart(dark: true),
                 SizedBox(height: 8),
                 _ChartLabels(),
+                SizedBox(height: 12),
+                WorkflowJourneyProgress(
+                  title: 'Tahap perjalanan',
+                  subtitle: 'Progres contoh · 1 dari 4 tahap',
+                  completed: 1,
+                  steps: const ['Profil', 'Skill', 'Analisis', 'Roadmap'],
+                  accent: Color(0xFFA9C7FF),
+                ),
                 SizedBox(height: 10),
                 _Body(
-                  'Ilustrasi progres bukti · bukan skor rekrutmen.',
+                  'Contoh visual · bukan skor rekrutmen.',
                   color: Color(0xFFD7E2F6),
                   size: 12,
                 ),
