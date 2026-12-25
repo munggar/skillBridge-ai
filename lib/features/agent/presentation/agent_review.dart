@@ -350,7 +350,10 @@ class _AgentReviewState extends State<AgentReview> {
                 child: const Text('Muat ulang usulan'),
               ),
             if (_busy)
-              const LinearProgressIndicator()
+              const WorkflowLoadingState(
+                message: 'Menyimpan keputusan…',
+                compact: true,
+              )
             else if (_pending && !_expired) ...[
               const SizedBox(height: 10),
               WorkflowPrimaryButton(
