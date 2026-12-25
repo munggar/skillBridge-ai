@@ -120,24 +120,27 @@ Temuan tersebut merupakan pekerjaan konfigurasi rilis dan operasional, bukan per
 
 ## 7. Hasil pengujian
 
-| Pemeriksaan | Status |
+| Pemeriksaan | Hasil terverifikasi |
 |---|---|
-| Inspeksi source code | PASS untuk temuan yang dilaporkan. |
-| Source contract check | PASS: 13/13 pemeriksaan statis atas file branch (token skala, breakpoint, pemakaian helper, layout footer/header, dan import halaman). Ini bukan Flutter runtime test. |
-| Tes token spacing | ADDED, NOT RUN. Toolchain Flutter/Dart tidak tersedia pada runner percakapan. |
-| `flutter analyze` | BLOCKED: Flutter/Dart tidak terpasang; terminal juga tidak dapat mengunduh SDK dari GitHub. |
-| `flutter test` | BLOCKED: Flutter/Dart tidak terpasang. Unit test spacing dan suite lengkap belum dieksekusi. |
-| Deno/type checks dan SQL tests | BLOCKED: Deno, Supabase CLI, PostgreSQL client, dan container runtime tidak tersedia. |
-| Flutter Web release build | BLOCKED: Flutter tidak terpasang. Workflow CI ditambahkan di branch, tetapi GitHub tidak mengembalikan workflow run untuk commit ini. |
-| Node utility tests | NOT RUN: source repository tidak dapat di-checkout pada terminal karena DNS ke GitHub tidak tersedia. |
-| Golden screenshot dan ukuran layar 320–1920 px | NEEDS MANUAL VERIFICATION; belum tersedia Flutter/browser runtime. |
-| Live Supabase/Groq integration | NOT RUN: tidak ada `SUPABASE_URL`, publishable key, service-role access, atau Supabase CLI/PowerShell dalam lingkungan ini. Harness live membuat akun/fixture uji dan menghapusnya, jadi perlu dijalankan secara sengaja pada project staging terisolasi, bukan diasumsikan aman pada data produksi. |
+| Inspeksi source code | PASS; 13/13 source contract checks lulus. |
+| Unit test spacing | PASS; seluruh 2 test lulus di GitHub Actions. |
+| `flutter analyze` | PASS; analyzer melaporkan `No issues found!`. |
+| `flutter test` | PASS pada Windows runner; seluruh suite termasuk golden screenshot lulus. |
+| Golden screenshot 390×844 | PASS pada Windows runner; baseline visual cocok setelah CTA Splash dikembalikan ke inset yang semula. |
+| Flutter Web release build | PASS; Flutter berhasil membangun `build/web` menggunakan URL dan publishable key dummy untuk compile-only. Tidak ada autentikasi atau koneksi ke data produksi. |
+| Node utility tests | PASS; 6/6 test lulus. |
+| Deno/type checks dan SQL tests | NOT RUN; tidak ada perubahan pada Deno, SQL, migration, atau RLS pada branch ini dan toolchain backend tidak disiapkan pada CI workflow. |
+| Live Supabase/Groq integration | NOT RUN; kredensial dan akses staging terisolasi tidak tersedia. Harness live membuat akun/fixture dan menghapusnya, sehingga tidak dijalankan pada project aktif tanpa staging yang disiapkan. |
+| Flutter Web runtime/API smoke test | NOT RUN; build release berhasil, tetapi bundle tidak dideploy dan tidak melakukan request ke Supabase. |
+| Cakupan viewport khusus 320–1920 px | NEEDS ADDITIONAL TESTS; golden yang tersedia di suite memakai ukuran acuan 390×844. |
 
-Pada sesi eksekusi 25 Desember 2026, environment diperiksa langsung: `flutter`, `dart`, `deno`, `supabase`, `psql`, `docker`, dan `podman` tidak ditemukan; environment variable bernama `SUPABASE_*` juga tidak tersedia. `git clone` dari GitHub gagal karena DNS/network tidak dapat menjangkau host. GitHub Actions melaporkan workflow file branch berstatus active, tetapi `fetch_commit_workflow_runs` untuk commit branch mengembalikan daftar kosong. Karena itu tidak ada hasil CI yang dapat diklaim.
+Pemeriksaan runtime Flutter dijalankan melalui GitHub Actions run [#8](https://github.com/munggar/skillBridge-ai/actions/runs/51768871689) pada Windows runner. Flutter stable/Dart terpasang di runner; `flutter pub get` berhasil, tes spacing berhasil, analyzer bersih, suite Flutter lengkap beserta golden snapshots berhasil, Web release build berhasil, dan enam Node utility tests berhasil. Run sebelumnya di Linux menunjukkan perbedaan raster teks pada beberapa golden image; hasil itu tidak dipakai sebagai hasil akhir karena golden suite lulus pada Windows setelah inset Splash diselaraskan dengan baseline.
 
-Ke-13 pemeriksaan source contract yang dapat dijalankan terhadap file di GitHub lulus. Pemeriksaan tersebut hanya memastikan token, breakpoint, referensi helper, dan struktur source; tidak membuktikan kode Dart dapat dikompilasi atau widget tampil benar.
+Workflow Web build memakai konfigurasi compile-only dummy (`SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY`). Build tersebut tidak melakukan login, tidak memanggil Edge Functions, dan tidak menulis ke Supabase.
 
-Dokumentasi audit sebelumnya mencatat hasil pengujian pada baseline terdahulu. Hasil tersebut tidak dianggap sebagai pengujian ulang terhadap commit branch ini.
+Live Supabase/Groq tetap sengaja tidak dijalankan. Lingkungan sesi ini tidak menyediakan publishable key/service-role access untuk akun staging dan CLI operasional. Skrip `supabase/tests/live.mjs` melakukan pembuatan dan penghapusan akun serta fixture, jadi menjalankannya ke project aktif tanpa staging terisolasi tidak aman. Pemeriksaan Deno/SQL juga tidak dijalankan karena branch ini tidak mengubah backend dan belum ada workflow backend terpisah.
+
+Ke-13 pemeriksaan source contract tetap merupakan inspeksi statis tambahan, terpisah dari hasil Flutter runtime di CI.
 
 ## 8. Perintah verifikasi lokal
 
