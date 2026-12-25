@@ -1686,7 +1686,7 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
   Widget _coverageOverview() {
     final supported = _items.where((item) => item['coverage'] == 'supported').length;
     final partial = _items.where((item) => item['coverage'] == 'partial').length;
-    final missing = _items.where((item) => item['coverage'] == 'missing').length;
+    final missing = _items.where((item) => item['coverage'] == 'missing' || item['coverage'] == 'unknown').length;
     if (_items.isEmpty) return const SizedBox.shrink();
 
     Widget metric(String label, int value, Color color) => Expanded(
@@ -1723,9 +1723,9 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              metric('Didukung', supported, const Color(0xFF2F8A68)),
+              metric('Didukung', supported, const Color(0xFF2F65C7)),
               metric('Sebagian', partial, const Color(0xFFC18731)),
-              metric('Belum ada', missing, _Colors.muted),
+              metric('Perlu bukti', missing, _Colors.muted),
             ],
           ),
           const SizedBox(height: 10),
