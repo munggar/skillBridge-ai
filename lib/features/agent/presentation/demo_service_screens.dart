@@ -337,10 +337,14 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           textInputAction: TextInputAction.send,
           onSubmitted: (_) => _send(),
           decoration: InputDecoration(
-            labelText: 'Tanyakan pada Kiko',
+            labelText: 'Tulis pertanyaan…',
             filled: true,
             fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: const BorderSide(color: SbColors.line),
+            ),
             suffixIcon: IconButton(
               tooltip: 'Kirim',
               onPressed: _loading ? null : _send,
@@ -370,19 +374,15 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
         ),
         const SizedBox(height: 8),
         if (widget.agentService == null)
-          const _Notice(
-            'Jawaban contoh. Kamu bisa mencoba persetujuan tanpa mengubah akun.',
-          )
+          const _Notice('Mode demo · jawaban contoh lokal.')
         else
-          const _Notice(
-            'Saat kamu bertanya, Kiko membaca profil, tujuan, keterampilan, analisis, dan roadmap. Usulan baru dijalankan jika kamu setujui.',
-          ),
+          const _Notice('Tanya soal skill, roadmap, atau peluang. Aksi penting tetap menunggu persetujuanmu.'),
         const SizedBox(height: 12),
         Center(
           child: SvgPicture.asset(
             'assets/orbit/avatar.svg',
-            width: 76,
-            height: 76,
+            width: 58,
+            height: 58,
           ),
         ),
         if (widget.agentService != null)
@@ -450,9 +450,7 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           ],
         ),
         if (_messages.isEmpty && !_loading)
-          const _Notice(
-            'Coba tanyakan: “Apa langkah belajar berikutnya?” atau “Tunjukkan peluang kerja”.',
-          ),
+          const _Notice('Coba: “Apa langkah belajarku berikutnya?”'),
         for (final (i, message) in _messages.indexed) ...[
           if (_trace[i]?.isNotEmpty == true)
             Padding(
@@ -473,9 +471,14 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
               constraints: const BoxConstraints(maxWidth: 310),
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                color: message.$2 ? SbColors.paleBlue : Colors.white,
-                border: Border.all(color: SbColors.line),
-                borderRadius: BorderRadius.circular(14),
+                color: message.$2 ? const Color(0xFFEAF1FF) : Colors.white,
+                border: Border.all(color: SbColors.line.withValues(alpha: .7)),
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(message.$2 ? 18 : 5),
+                  bottomRight: Radius.circular(message.$2 ? 5 : 18),
+                ),
               ),
               child: Text(
                 message.$1,
@@ -486,18 +489,13 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           const SizedBox(height: 8),
         ],
         SizedBox(key: _anchor, height: 1),
-        if (_loading) ...[
-          const LinearProgressIndicator(),
-          Semantics(
-            liveRegion: true,
-            child: WorkflowBody(
-              _retrySend
-                  ? 'Kiko sedang meninjau pertanyaanmu…'
-                  : 'Memuat percakapan dan usulan…',
-              size: 14,
-            ),
+        if (_loading)
+          WorkflowLoadingState(
+            message: _retrySend
+                ? 'Kiko sedang menyiapkan jawaban…'
+                : 'Memuat percakapan…',
+            compact: true,
           ),
-        ],
         if (_error != null) ...[
           _Notice(_error!, color: const Color(0xFFFFF0E9)),
           TextButton.icon(
