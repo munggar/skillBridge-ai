@@ -28,7 +28,7 @@ class _InitialEvidenceReviewScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF5F8FE),
+    backgroundColor: const Color(0xFFF4F7FB),
     body: Column(
       children: [
         OrbitHeader(
@@ -45,12 +45,12 @@ class _InitialEvidenceReviewScreenState
             ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: 640),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text(
-                      'BUKTI DARI BERBAGAI BIDANG',
+                      'BUKTI AWAL',
                       style: TextStyle(
                         fontFamily: 'SourceSans3',
                         fontSize: 14,
@@ -69,7 +69,7 @@ class _InitialEvidenceReviewScreenState
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'AI memetakan bukti ke target peran. Contoh lintas bidang ini bukan syarat untuk semua pengguna.',
+                      'Pilih karya yang paling mewakili kemampuanmu.',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 16,
@@ -79,14 +79,14 @@ class _InitialEvidenceReviewScreenState
                     ),
                     const SizedBox(height: 16),
                     _evidenceCard(
-                      icon: '▤',
+                      icon: Icons.description_outlined,
                       title: 'Rancangan Modul Ajar · PDF',
                       detail: 'Pendidikan · tujuan belajar, aktivitas, asesmen',
                       format: 'PDF · 4 hlm',
                     ),
                     const SizedBox(height: 10),
                     _evidenceCard(
-                      icon: '▦',
+                      icon: Icons.insights_outlined,
                       title: 'Riset Pasar · Campaign Plan',
                       detail: 'Bisnis / Marketing · audiens, strategi, hasil',
                       format: 'PPTX · 8 slide',
@@ -94,12 +94,12 @@ class _InitialEvidenceReviewScreenState
                     const SizedBox(height: 14),
                     _panel(
                       title: 'CONTOH BUKTI LINTAS BIDANG',
-                      text: 'Pendidikan: modul ajar, RPP, asesmen, video praktik.\nBisnis/desain/keuangan: riset, campaign, prototype, laporan, spreadsheet.\nKesehatan/teknologi/operasional: simulasi anonim, demo, SOP, dashboard, repository.',
+                      text: 'Modul ajar · riset · prototype · laporan · SOP · dashboard · repository.',
                     ),
                     const SizedBox(height: 10),
                     _panel(
                       title: 'KENDALI TETAP DI TANGANMU',
-                      text: 'AI hanya menilai konten yang dapat dibaca. Tautan/video yang tidak terbaca masuk tinjauan manual. Kesiapan diperbarui setelah keputusan manusia.',
+                      text: 'AI membaca konten yang didukung. Tautan dan video yang tidak terbaca ditinjau manual.',
                     ),
                     if (_evidenceSaved) ...[
                       const SizedBox(height: 10),
@@ -133,11 +133,11 @@ class _InitialEvidenceReviewScreenState
             child: FilledButton(
               onPressed: _saveEvidence,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF164ABA),
+                backgroundColor: const Color(0xFF4168C8),
               ),
               child: const Text(
                 'Lanjutkan pemeriksaan bukti',
-                style: TextStyle(fontFamily: 'SourceSans3', fontSize: 16),
+                style: TextStyle(fontFamily: 'SourceSans3', fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -148,7 +148,7 @@ class _InitialEvidenceReviewScreenState
   );
 
   Widget _evidenceCard({
-    required String icon,
+    required IconData icon,
     required String title,
     required String detail,
     required String format,
@@ -157,21 +157,14 @@ class _InitialEvidenceReviewScreenState
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: const Color(0xFFD1DEEF)),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(20),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Text(
-              icon,
-              style: const TextStyle(
-                fontFamily: 'SourceSans3',
-                fontSize: 22,
-                color: Color(0xFF164ABA),
-              ),
-            ),
+            Icon(icon, size: 22, color: const Color(0xFF354F9F)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
