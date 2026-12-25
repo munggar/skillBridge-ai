@@ -291,7 +291,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       }
                     },
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF164ABA),
+                backgroundColor: const Color(0xFF4168C8),
               ),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
@@ -367,7 +367,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             }
           },
           keyboardType: keyboardType,
-          style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 16),
+          style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: FontWeight.w700),
           decoration: InputDecoration(
             errorText: _invalid == controller ? _error : null,
             errorMaxLines: 3,
