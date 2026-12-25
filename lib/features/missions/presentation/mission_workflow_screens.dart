@@ -116,7 +116,7 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                   ),
                   const SizedBox(height: 5),
                   WorkflowBody(
-                    '${mission.rationale} Karena itu, contoh misi ini ditawarkan sebagai salah satu pilihan. Rekomendasi fixture ini bukan hasil agent AI aktif.',
+                    '${mission.rationale} Pilihan contoh · bukan rekomendasi AI aktif.',
                     size: 14,
                   ),
                 ],
@@ -437,7 +437,7 @@ class _MissionApprovalScreenState extends State<MissionApprovalScreen> {
                   WorkflowBody('Rasional: ${record.rationale}', size: 14),
                   const SizedBox(height: 3),
                   const WorkflowBody(
-                    'Usulan fixture ini bukan hasil AI aktual. Persetujuan hanya mengizinkan demo lokal memulai misi.',
+                    'Misi contoh · persetujuan hanya memulai simulasi lokal.',
                     size: 14,
                   ),
                 ],
@@ -451,7 +451,7 @@ class _MissionApprovalScreenState extends State<MissionApprovalScreen> {
                   const WorkflowEyebrow('Batas persetujuan'),
                   const SizedBox(height: 5),
                   const WorkflowBody(
-                    'Setuju berarti mencatat keputusanmu dan membuka latihan. Tidak mengunggah bukti, mengubah nilai kompetensi, atau menghubungi perusahaan.',
+                    'Setuju membuka latihan lokal. Tidak mengirim bukti atau menghubungi perusahaan.',
                     size: 14,
                   ),
                   const SizedBox(height: 5),
@@ -592,7 +592,7 @@ class _ApprovalEditScreenState extends State<ApprovalEditScreen> {
             const WorkflowHero('Edit usulanmu.', size: 30),
             const SizedBox(height: 8),
             const WorkflowBody(
-              'Ubah isi rekomendasi contoh sebelum meninjau kembali. Perubahan tetap menunggu keputusanmu.',
+              'Revisi usulan contoh sebelum menyetujui.',
             ),
             const SizedBox(height: 12),
             WorkflowTextField(
