@@ -477,7 +477,11 @@ class _Footer extends StatelessWidget {
   final bool dark;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: SbSpacing.pagePadding(context, top: SbSpacing.sm, bottom: SbSpacing.sm),
+    padding: SbSpacing.pagePadding(
+      context,
+      top: SbSpacing.sm,
+      bottom: SbSpacing.sm,
+    ),
     child: _PrimaryButton(label, onPressed: onPressed, dark: dark),
   );
 }
@@ -552,7 +556,11 @@ class SplashScreen extends StatelessWidget {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
-                padding: SbSpacing.pagePadding(context, top: SbSpacing.xxl, bottom: SbSpacing.md),
+                padding: SbSpacing.pagePadding(
+                  context,
+                  top: SbSpacing.xxl,
+                  bottom: SbSpacing.md,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -588,7 +596,7 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: SbSpacing.pagePadding(context, top: 0, bottom: SbSpacing.sm),
+            padding: const EdgeInsets.only(bottom: SbSpacing.sm),
             child: _Footer(
               label: 'Mulai perjalanan',
               dark: true,
@@ -609,13 +617,21 @@ class OnboardingScreen extends StatelessWidget {
     header: 'Orientasi',
     back: () => _replace(context, SkillBridgeRoutes.splash),
     footer: Padding(
-      padding: SbSpacing.pagePadding(context, top: SbSpacing.xs, bottom: SbSpacing.sm),
+      padding: SbSpacing.pagePadding(
+        context,
+        top: SbSpacing.xs,
+        bottom: SbSpacing.sm,
+      ),
       child: _PrimaryButton(
         'Buat akun',
         onPressed: () => _push(context, SkillBridgeRoutes.signup),
       ),
     ),
-    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: SbSpacing.lg),
+    padding: SbSpacing.pagePadding(
+      context,
+      top: SbSpacing.md,
+      bottom: SbSpacing.lg,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

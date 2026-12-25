@@ -51,6 +51,7 @@ Inspeksi mencakup:
 | Pemulihan sesi | PASS | Listener signed-out dan password recovery tersedia; runtime lintas perangkat belum diuji ulang. |
 | Kiko conversation | PASS | Conversation ID dipakai kembali; restore mengelompokkan pesan pada conversation terbaru. |
 | Human approval | PASS | UI memisahkan usulan, edit, approve, dan reject. Status akhir berasal dari backend. |
+| Route detail misi saat authenticated | NEEDS FOLLOW-UP | Route `missionDetail` saat AuthService aktif saat ini mengembalikan RoadmapScreen dan mengabaikan `missionId`. Layar roadmap terhubung saat ini mengubah progres milestone langsung, tetapi belum menawarkan detail misi terhubung. |
 | Keseluruhan user journey | NEEDS MANUAL VERIFICATION | Belum ada browser runtime atau screenshot baru dari sesi ini. |
 
 ## 3. Backend dan pemrosesan data
@@ -70,6 +71,7 @@ Inspeksi mencakup:
 - `record_application` mengunci baris milik pengguna, memvalidasi transisi status, dan mewajibkan surat serta CV privat saat status menjadi `ready_to_submit`. Perubahan status setelah pengiriman memerlukan referensi bukti.
 - `decide_action` memeriksa pemilik, status, masa berlaku, versi `updated_at`, lalu mencatat keputusan dan hasil. Aksi tulis hanya diproses setelah keputusan pengguna.
 - `NotificationService.watch` memakai filter `user_id`, reload setelah subscribe, rekonsiliasi berkala, dan menghapus channel saat stream dibatalkan.
+- `ai-health` memanggil shared handler dengan flag AI aktif. Jalur ini juga mengonsumsi slot `consume_ai_rate_limit`, sehingga pemeriksaan kesehatan dari layar Kiko berpotensi memakai slot yang sama dengan permintaan chat/analisis. Ini perlu diputuskan: apakah probe memang dibebankan ke kuota pengguna atau perlu bucket health-check terpisah. Tidak diubah karena probe tetap mengirim permintaan ke penyedia AI dan dapat menimbulkan biaya.
 
 ### Keputusan terhadap backend
 Tidak ada migration, RLS policy, SQL function, atau Edge Function yang diubah. Inspeksi statis menemukan kontrol-kontrol di atas sudah diterapkan pada jalur yang ditinjau. Mengubah backend tanpa kegagalan yang dapat direproduksi berisiko merusak integritas data.
@@ -108,7 +110,7 @@ Temuan tersebut merupakan pekerjaan konfigurasi rilis dan operasional, bukan per
 | `lib/features/shared/design_tokens.dart` | Token spacing dan helper gutter responsif. |
 | `lib/features/shared/workflow_widgets.dart` | Gutter scaffold/footer dan token untuk card, field, status. |
 | `lib/features/shared/orbit_navigation.dart` | Gutter header, gap navigasi, dan inset dialog. |
-| `lib/skillbridge_flow_screens.dart` | Gutter responsif untuk screen utama dan onboarding. |
+| `lib/skillbridge_flow_screens.dart` | Gutter responsif untuk screen utama dan onboarding; menghilangkan padding horizontal ganda pada CTA Splash. |
 | `lib/profile_setup_screen.dart` | Header dan konten memakai helper yang sama. |
 | `lib/sign_up_screen.dart` | Header dan form memakai gutter responsif. |
 | `lib/initial_evidence_review_screen.dart` | Gutter konten responsif. |
