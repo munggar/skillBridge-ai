@@ -5,17 +5,17 @@ import 'design_tokens.dart';
 import 'orbit_navigation.dart';
 
 abstract final class SbColors {
-  static const paper = Color(0xFFF6F8FC);
-  static const ink = Color(0xFF172A4D);
-  static const muted = Color(0xFF65758F);
-  static const teal = Color(0xFF2D5DD7);
-  static const indigo = Color(0xFF214BA8);
-  static const mint = Color(0xFFDDE9FF);
-  static const paleMint = Color(0xFFEEF4FF);
-  static const paleBlue = Color(0xFFEDF3FF);
+  static const paper = Color(0xFFF4F7FB);
+  static const ink = Color(0xFF1D2A42);
+  static const muted = Color(0xFF68768C);
+  static const teal = Color(0xFF4168C8);
+  static const indigo = Color(0xFF354F9F);
+  static const mint = Color(0xFFDDECE8);
+  static const paleMint = Color(0xFFEDF5F1);
+  static const paleBlue = Color(0xFFECF1FA);
   static const cloud = Color(0xFFFFFFFF);
-  static const line = Color(0xFFE1E8F2);
-  static const amber = Color(0xFF946019);
+  static const line = Color(0xFFE2E8F0);
+  static const amber = Color(0xFF936A35);
   static const red = Color(0xFFB33C4B);
 }
 
@@ -39,38 +39,50 @@ class WorkflowScaffold extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: SbColors.paper,
     resizeToAvoidBottomInset: true,
-    body: Column(
-      children: [
-        OrbitHeader(
-          title,
-          back:
-              onBack ??
-              (Navigator.canPop(context)
-                  ? () => Navigator.maybePop(context)
-                  : null),
-          rank: selectedTab != null,
-          brand: selectedTab == null,
+    body: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF8FAFD), Color(0xFFF0F4F9)],
         ),
-        Expanded(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: SbSpacing.pagePadding(
-              context,
-              top: 14,
-              bottom: SbSpacing.xxxxl,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: child,
+      ),
+      child: Column(
+        children: [
+          OrbitHeader(
+            title,
+            back:
+                onBack ??
+                (Navigator.canPop(context)
+                    ? () => Navigator.maybePop(context)
+                    : null),
+            rank: selectedTab != null,
+            brand: selectedTab == null,
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              padding: SbSpacing.pagePadding(
+                context,
+                top: 12,
+                bottom: SbSpacing.xxxxl,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: child,
+                ),
               ),
             ),
           ),
-        ),
-        ?footer,
-        if (MediaQuery.viewInsetsOf(context).bottom == 0 && selectedTab != null)
-          OrbitNav(selected: selectedTab!),
-      ],
+          ?footer,
+          if (MediaQuery.viewInsetsOf(context).bottom == 0 && selectedTab != null)
+            OrbitNav(selected: selectedTab!),
+        ],
+      ),
     ),
   );
 }
@@ -80,9 +92,11 @@ class WorkflowBottomAction extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
   });
   final String label;
   final VoidCallback? onPressed;
+  final bool isLoading;
   @override
   Widget build(BuildContext context) => Padding(
     padding: SbSpacing.pagePadding(
@@ -90,7 +104,11 @@ class WorkflowBottomAction extends StatelessWidget {
       top: SbSpacing.sm,
       bottom: SbSpacing.sm,
     ),
-    child: WorkflowPrimaryButton(label: label, onPressed: onPressed),
+    child: WorkflowPrimaryButton(
+      label: label,
+      onPressed: onPressed,
+      isLoading: isLoading,
+    ),
   );
 }
 
@@ -100,32 +118,67 @@ class WorkflowPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.background = SbColors.teal,
+    this.isLoading = false,
+    this.icon,
   });
   final String label;
   final VoidCallback? onPressed;
   final Color background;
+  final bool isLoading;
+  final IconData? icon;
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: FilledButton(
-      onPressed: onPressed,
+      onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 54),
         backgroundColor: background,
+        disabledBackgroundColor: background.withValues(alpha: .65),
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        elevation: 1,
-        shadowColor: background.withValues(alpha: .18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        elevation: 0,
+        shadowColor: background.withValues(alpha: .12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontFamily: 'SourceSans3',
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 180),
+        child: isLoading
+            ? Row(
+                key: const ValueKey('loading'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 17,
+                    height: 17,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(label, textAlign: TextAlign.center),
+                ],
+              )
+            : Row(
+                key: const ValueKey('ready'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'SourceSans3',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
       ),
     ),
   );
@@ -206,12 +259,13 @@ class WorkflowCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: color,
-      border: Border.all(color: borderColor.withValues(alpha: .72)),
-      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: borderColor.withValues(alpha: .78)),
+      borderRadius: BorderRadius.circular(22),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x09172A4D),
-          blurRadius: 22,
+          color: Color(0x071D2A42),
+          blurRadius: 24,
+          spreadRadius: 0,
           offset: Offset(0, 8),
         ),
       ],
@@ -324,7 +378,52 @@ class WorkflowTextField extends StatelessWidget {
   );
 }
 
-/// Calm, non-blocking loading state used across data-driven screens.
+/// Subtle animated skeleton for content-first loading.
+class _ShimmerBlock extends StatefulWidget {
+  const _ShimmerBlock({
+    this.height = 12,
+    this.width,
+    this.radius = 8,
+  });
+  final double height;
+  final double? width;
+  final double radius;
+
+  @override
+  State<_ShimmerBlock> createState() => _ShimmerBlockState();
+}
+
+class _ShimmerBlockState extends State<_ShimmerBlock>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1250),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, child) => Container(
+      width: widget.width,
+      height: widget.height,
+      decoration: BoxDecoration(
+        color: Color.lerp(
+          const Color(0xFFE7ECF3),
+          const Color(0xFFF4F7FA),
+          _controller.value,
+        ),
+        borderRadius: BorderRadius.circular(widget.radius),
+      ),
+    ),
+  );
+}
+
 class WorkflowLoadingState extends StatelessWidget {
   const WorkflowLoadingState({
     super.key,
@@ -337,94 +436,250 @@ class WorkflowLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skeleton = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          height: 13,
-          width: 124,
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8EEF8),
-            borderRadius: BorderRadius.circular(8),
+    if (compact) {
+      return Semantics(
+        liveRegion: true,
+        label: message,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 19,
+                height: 19,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: SbColors.teal,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: WorkflowBody(message, size: 13, color: SbColors.ink),
+              ),
+              const SizedBox(width: 12),
+              const SizedBox(width: 52, child: _ShimmerBlock(height: 7, radius: 9)),
+            ],
           ),
         ),
-        const SizedBox(height: 12),
-        Container(
-          height: 18,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8EEF8),
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        const SizedBox(height: 8),
-        FractionallySizedBox(
-          widthFactor: .68,
-          alignment: Alignment.centerLeft,
-          child: Container(
-            height: 12,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0F3F9),
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-      ],
-    );
+      );
+    }
 
     return Semantics(
       liveRegion: true,
       label: message,
-      child: compact
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Row(
-                children: [
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: SbColors.teal,
-                    ),
+      child: WorkflowCard(
+        color: const Color(0xFFFCFDFE),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: SbColors.paleBlue,
+                    borderRadius: BorderRadius.circular(13),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(child: WorkflowBody(message, size: 14)),
-                ],
-              ),
-            )
-          : WorkflowCard(
-              color: Colors.white,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    color: SbColors.indigo,
+                    size: 19,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: SbColors.teal,
-                        ),
+                      WorkflowBody(
+                        message,
+                        color: SbColors.ink,
+                        size: 13,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: WorkflowBody(
-                          message,
-                          color: SbColors.ink,
-                          size: 14,
-                        ),
+                      const SizedBox(height: 7),
+                      const FractionallySizedBox(
+                        widthFactor: .46,
+                        child: _ShimmerBlock(height: 7, radius: 8),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  skeleton,
-                  const SizedBox(height: 14),
-                  skeleton,
-                ],
-              ),
+                ),
+              ],
             ),
+            const SizedBox(height: 18),
+            const _ShimmerBlock(height: 15, width: 116),
+            const SizedBox(height: 10),
+            const _ShimmerBlock(height: 42, radius: 14),
+            const SizedBox(height: 10),
+            Row(
+              children: const [
+                Expanded(child: _ShimmerBlock(height: 60, radius: 15)),
+                SizedBox(width: 9),
+                Expanded(child: _ShimmerBlock(height: 60, radius: 15)),
+                SizedBox(width: 9),
+                Expanded(child: _ShimmerBlock(height: 60, radius: 15)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A compact visual summary of a multi-step journey.
+class WorkflowJourneyProgress extends StatelessWidget {
+  const WorkflowJourneyProgress({
+    super.key,
+    required this.title,
+    required this.completed,
+    required this.steps,
+    this.subtitle,
+    this.accent = SbColors.teal,
+  });
+
+  final String title;
+  final int completed;
+  final List<String> steps;
+  final String? subtitle;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = steps.length;
+    final done = completed.clamp(0, total);
+    return WorkflowCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: SbColors.ink,
+                  ),
+                ),
+              ),
+              Text(
+                '$done/$total',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: accent,
+                ),
+              ),
+            ],
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 3),
+            WorkflowBody(subtitle!, size: 12),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (var i = 0; i < total; i++) ...[
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: i < done ? accent : const Color(0xFFE5EAF1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+                if (i < total - 1) const SizedBox(width: 6),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 7,
+            children: [
+              for (var i = 0; i < total; i++)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      i < done ? Icons.check_circle_rounded : Icons.circle_outlined,
+                      size: 13,
+                      color: i < done ? accent : SbColors.muted.withValues(alpha: .5),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      steps[i],
+                      style: TextStyle(
+                        fontFamily: 'SourceSans3',
+                        fontSize: 11,
+                        fontWeight: i < done ? FontWeight.w700 : FontWeight.w500,
+                        color: i < done ? SbColors.ink : SbColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Circular progress indicator for small dashboard metrics.
+class WorkflowProgressRing extends StatelessWidget {
+  const WorkflowProgressRing({
+    super.key,
+    required this.value,
+    required this.label,
+    this.size = 68,
+    this.color = SbColors.teal,
+  });
+
+  final double value;
+  final String label;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = value.clamp(0.0, 1.0);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox.expand(
+            child: CircularProgressIndicator(
+              value: clamped,
+              strokeWidth: 6,
+              strokeCap: StrokeCap.round,
+              backgroundColor: const Color(0xFFE4EAF1),
+              color: color,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
+              color: SbColors.ink,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -441,22 +696,41 @@ class WorkflowEmptyState extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) => WorkflowCard(
-    color: const Color(0xFFF1F5FB),
+    color: const Color(0xFFFAFBFD),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: SbColors.teal, size: 24),
-        const SizedBox(height: 8),
+        Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: SbColors.paleBlue,
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Icon(icon, color: SbColors.indigo, size: 23),
+        ),
+        const SizedBox(height: 12),
         Text(
           title,
           style: const TextStyle(
-            fontFamily: 'SourceSans3',
-            fontSize: 17,
+            fontFamily: 'PlusJakartaSans',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
             color: SbColors.ink,
           ),
         ),
         const SizedBox(height: 5),
-        WorkflowBody(description, size: 15),
+        Text(
+          description,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontFamily: 'SourceSans3',
+            fontSize: 13,
+            height: 1.42,
+            color: SbColors.muted,
+          ),
+        ),
       ],
     ),
   );
