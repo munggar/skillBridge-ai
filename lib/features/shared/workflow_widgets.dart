@@ -308,7 +308,7 @@ class WorkflowTextField extends StatelessWidget {
             borderSide: const BorderSide(color: SbColors.line),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: SbColors.line),
           ),
           focusedBorder: OutlineInputBorder(
