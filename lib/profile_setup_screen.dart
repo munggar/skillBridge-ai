@@ -8,6 +8,7 @@ import 'initial_evidence_review_screen.dart';
 import 'sign_up_screen.dart';
 import 'features/backend/backend_services.dart';
 import 'features/shared/design_tokens.dart';
+import 'features/shared/workflow_widgets.dart';
 
 /// Profile Setup (Figma 3:115), keeping the original content while allowing
 /// text to wrap and the form to grow with the user's accessibility settings.
@@ -207,7 +208,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           style: _body(14),
                         ),
                         const SizedBox(height: 16),
-                        if (_restoring) const LinearProgressIndicator(),
+                        if (_restoring)
+          const WorkflowLoadingState(
+            message: 'Memuat profil…',
+            compact: true,
+          ),
                         if (_restoreFailed)
                           Text(_saveError!, style: _ui(15, color: Colors.red)),
                         _card(
