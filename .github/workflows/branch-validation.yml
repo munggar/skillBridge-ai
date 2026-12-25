@@ -48,7 +48,7 @@ jobs:
         run: flutter test --update-goldens --no-pub --reporter expanded test/new_flow_screens_golden_test.dart test/phase2_workflow_golden_test.dart test/screen_golden_test.dart
 
       - name: Commit refreshed visual baselines
-        if: steps.golden_refresh.outcome == 'success'
+        if: steps.golden_refresh.conclusion == 'success'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -89,7 +89,7 @@ jobs:
       - name: Fail job if any validation step failed
         if: always()
         env:
-          GOLDEN_REFRESH_OUTCOME: ${{ steps.golden_refresh.outcome }}
+          GOLDEN_REFRESH_OUTCOME: ${{ steps.golden_refresh.conclusion }}
           FLUTTER_SUITE_OUTCOME: ${{ steps.flutter_suite.outcome }}
           WEB_BUILD_OUTCOME: ${{ steps.web_build.outcome }}
           NODE_TESTS_OUTCOME: ${{ steps.node_tests.outcome }}
