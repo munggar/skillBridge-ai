@@ -116,7 +116,16 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                       children: [
                         const Icon(Icons.schedule_rounded, color: SbColors.indigo, size: 18),
                         const SizedBox(height: 6),
-                        WorkflowHero('${mission.durationMinutes}m', size: 20),
+                        WorkflowNumberTicker(
+                          value: mission.durationMinutes,
+                          suffix: 'm',
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: SbColors.ink,
+                          ),
+                        ),
                         const WorkflowBody('Durasi', size: 11),
                       ],
                     ),
@@ -131,7 +140,15 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                       children: [
                         const Icon(Icons.flag_outlined, color: SbColors.indigo, size: 18),
                         const SizedBox(height: 6),
-                        WorkflowHero('${mission.objectives.length}', size: 20),
+                        WorkflowNumberTicker(
+                          value: mission.objectives.length,
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: SbColors.ink,
+                          ),
+                        ),
                         const WorkflowBody('Target', size: 11),
                       ],
                     ),
@@ -147,7 +164,15 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                       children: [
                         const Icon(Icons.task_alt_rounded, color: SbColors.teal, size: 18),
                         const SizedBox(height: 6),
-                        WorkflowHero('${mission.requiredEvidence.length}', size: 20),
+                        WorkflowNumberTicker(
+                          value: mission.requiredEvidence.length,
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: SbColors.ink,
+                          ),
+                        ),
                         const WorkflowBody('Bukti', size: 11),
                       ],
                     ),
