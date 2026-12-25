@@ -78,7 +78,7 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
       future: _mission,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Memuat detail misi…');
         }
         if (snapshot.hasError || snapshot.data == null) {
           return WorkflowErrorState(
@@ -382,7 +382,7 @@ class _MissionApprovalScreenState extends State<MissionApprovalScreen> {
       future: _approval,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Memuat persetujuan misi…');
         }
         final record = snapshot.data;
         if (snapshot.hasError || record == null) {
@@ -571,7 +571,7 @@ class _ApprovalEditScreenState extends State<ApprovalEditScreen> {
       future: _record,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Menyiapkan revisi…');
         }
         if (snapshot.hasError || snapshot.data == null) {
           return WorkflowEmptyState(
