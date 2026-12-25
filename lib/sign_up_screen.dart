@@ -49,7 +49,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF5F8FE),
+    backgroundColor: const Color(0xFFF4F7FB),
     body: Column(
       children: [
         SizedBox(
@@ -116,7 +116,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: 640),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -134,13 +134,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       'Buat akun.',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
-                        fontSize: 39,
+                        fontSize: 32,
                         color: Color(0xFF102349),
                       ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Gunakan email aktif untuk memverifikasi akun dan menyimpan progresmu.',
+                      'Verifikasi email untuk menyimpan progresmu.',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 16,
@@ -182,7 +182,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ),
                             SizedBox(height: 6),
                             Text(
-                              'Contoh ini hanya untuk simulasi. Pastikan nama, email, dan kata sandi sudah sesuai.',
+                              'Data hanya berlaku untuk simulasi.',
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 16,
@@ -293,9 +293,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF164ABA),
               ),
-              child: Text(
-                _submitting ? 'Membuat akun…' : 'Daftar & lanjut',
-                style: const TextStyle(fontFamily: 'SourceSans3', fontSize: 16),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: _submitting
+                    ? const Row(
+                        key: ValueKey('creating-account'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 17,
+                            height: 17,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Text('Membuat akun…'),
+                        ],
+                      )
+                    : const Text(
+                        'Daftar & lanjut',
+                        key: ValueKey('signup-ready'),
+                        style: TextStyle(
+                          fontFamily: 'SourceSans3',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ),
           ),
