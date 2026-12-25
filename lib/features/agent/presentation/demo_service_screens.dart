@@ -337,13 +337,21 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           textInputAction: TextInputAction.send,
           onSubmitted: (_) => _send(),
           decoration: InputDecoration(
-            labelText: 'Tulis pertanyaan…',
+            hintText: 'Tulis pesan untuk Kiko…',
             filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+            fillColor: const Color(0xFFFCFDFE),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(22)),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(22),
               borderSide: const BorderSide(color: SbColors.line),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(22),
+              borderSide: const BorderSide(color: SbColors.teal, width: 1.4),
             ),
             suffixIcon: IconButton(
               tooltip: 'Kirim',
@@ -360,7 +368,7 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
       children: [
         WorkflowEyebrow(
           widget.agentService == null
-              ? 'Asisten karier · demo lokal'
+              ? 'Asisten karier · demo'
               : 'CareerBridge · $_health',
         ),
         const SizedBox(height: 6),
@@ -374,15 +382,37 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
         ),
         const SizedBox(height: 8),
         if (widget.agentService == null)
-          const _Notice('Mode demo · jawaban contoh lokal.')
+          const _Notice('Mode demo · jawaban simulasi.')
         else
-          const _Notice('Tanya soal skill, roadmap, atau peluang. Aksi penting tetap menunggu persetujuanmu.'),
+          const _Notice('Tanya skill, roadmap, atau peluang.'),
         const SizedBox(height: 12),
         Center(
-          child: SvgPicture.asset(
-            'assets/orbit/avatar.svg',
-            width: 58,
-            height: 58,
+          child: Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFE8F0FF), Color(0xFFDDEBE8)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x121D2A42),
+                  blurRadius: 18,
+                  offset: Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                'assets/orbit/avatar.svg',
+                width: 54,
+                height: 54,
+              ),
+            ),
           ),
         ),
         if (widget.agentService != null)
@@ -399,19 +429,18 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
             ],
           ),
         Wrap(
-          spacing: 6,
+          spacing: 7,
+          runSpacing: 7,
           children: [
             for (final q in [
               if (widget.agentService != null) ...[
-                'Apa keterampilan yang sudah saya simpan?',
+                'Skill apa yang sudah saya simpan?',
                 'Susun roadmap belajar saya',
-              ] else
+                'Apa peluang yang cocok?',
+              ] else ...[
                 'Bantu aku naik level!',
-              'Apa bekal buat magang?',
-              'Skill API wajib nggak?',
-              if (widget.agentService == null) ...[
-                'Cek pangkatku',
-                'Lihat urutan pangkat',
+                'Apa bekal buat magang?',
+                'Skill API wajib nggak?',
               ],
             ])
               ActionChip(
