@@ -193,19 +193,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         const SizedBox(height: 6),
                         Text(
                           'Lengkapi profilmu.',
-                          style: _body(39, color: ink),
+                          style: _body(32, color: ink),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Isi seperlunya. Detail bisa diubah nanti.',
                           style: _body(16),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.profileService == null
-                              ? 'Lengkapi bidang dan bukti awal.'
-                              : 'Nama dan bidang karier.',
-                          style: _body(14),
                         ),
                         const SizedBox(height: 16),
                         if (_restoring)
@@ -441,37 +434,48 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 28),
-                        child: Text(
-                          _restoreFailed
-                              ? 'Coba lagi'
-                              : _restoring
-                              ? 'Memuat profil…'
-                              : _saving
-                              ? 'Menyimpan profil…'
-                              : widget.profileService != null
-                              ? 'Simpan dan pilih tujuan'
-                              : 'Lanjut ke bukti awal',
-                          textAlign: TextAlign.center,
-                          style: _ui(16, color: Colors.white),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: _saving || _restoring
+                      ? Row(
+                          key: const ValueKey('profile-saving'),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(
+                              width: 17,
+                              height: 17,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              _restoring ? 'Memuat profil…' : 'Menyimpan…',
+                              style: _ui(15, color: Colors.white),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          key: const ValueKey('profile-ready'),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _restoreFailed
+                                  ? 'Coba lagi'
+                                  : widget.profileService != null
+                                      ? 'Simpan dan pilih tujuan'
+                                      : 'Lanjut ke bukti awal',
+                              style: _ui(15, color: Colors.white, weight: FontWeight.w700),
+                            ),
+                            const SizedBox(width: 8),
+                            SvgPicture.asset(
+                              'assets/figma/next_icon.svg',
+                              width: 19,
+                              height: 19,
+                            ),
+                          ],
                         ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        child: SvgPicture.asset(
-                          'assets/figma/next_icon.svg',
-                          width: 20,
-                          height: 20,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),
