@@ -372,11 +372,13 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
               : 'CareerBridge · $_health',
         ),
         const SizedBox(height: 6),
-        const Text(
+        const WorkflowScrambleText(
           'Ngobrol dengan Kiko.',
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 27,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
             color: SbColors.ink,
           ),
         ),
