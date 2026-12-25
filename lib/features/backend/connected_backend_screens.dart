@@ -33,6 +33,7 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
   List<Map<String, dynamic>>? _skills;
   List<Map<String, dynamic>> _assessments = [];
   List<Map<String, dynamic>> _goals = const [];
+
   @override
   void initState() {
     super.initState();
@@ -75,151 +76,147 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
 
   Future<void> _visit(String route) async {
     await Navigator.pushNamed(context, route);
-    if (mounted) {
-      await _load();
-    }
+    if (mounted) await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final goal = _goals.where((g) => g['is_active'] == true).firstOrNull;
     final name = _profile?['display_name']?.toString().trim() ?? '';
-    final setup =
-        _profile != null &&
-        (_profile!['privacy'] as Map?)?['domain'] == null &&
-        (_profile!['headline'] ?? '') == '' &&
-        goal == null;
-    final count = _skills?.length;
+    final count = _skills?.length ?? 0;
     final latest = _assessments
         .where((a) => a['career_goal_id'] == goal?['id'])
         .firstOrNull;
-    final stale =
-        latest != null &&
+    final stale = latest != null &&
         (_skills ?? []).any(
-          (s) =>
-              (s['updated_at'] ?? '').toString().compareTo(
-                (latest['created_at'] ?? '').toString(),
-              ) >
-              0,
+          (skill) => (skill['updated_at'] ?? '').toString().compareTo(
+            (latest['created_at'] ?? '').toString(),
+          ) > 0,
         );
+    final setup = _profile != null &&
+        (_profile!['privacy'] as Map?)?['domain'] == null &&
+        (_profile!['headline'] ?? '') == '' &&
+        goal == null;
     final next = setup
-        ? (
-            'Lengkapi profil',
-            'Pilih bidang yang kamu minati agar saran Kiko lebih relevan.',
-            SkillBridgeRouteNames.profileSetup,
-          )
+        ? ('Lengkapi profil', SkillBridgeRouteNames.profileSetup)
         : goal == null
-        ? (
-            'Pilih tujuan karier',
-            'Pilih satu pekerjaan sebagai acuan latihanmu.',
-            SkillBridgeRouteNames.careerGoal,
-          )
-        : count == null || count == 0
-        ? (
-            'Tambah keterampilan',
-            'Mulai dari satu hal yang pernah kamu kerjakan di kelas atau proyek.',
-            SkillBridgeRouteNames.evidenceReview,
-          )
-        : latest == null || stale
-        ? (
-            stale ? 'Perbarui analisis' : 'Analisis keterampilan',
-            'Kiko akan membandingkan $count keterampilan dengan kebutuhan peranmu.',
-            SkillBridgeRouteNames.skillAnalysis,
-          )
-        : (
-            'Lihat hasil analisis',
-            'Cek keterampilan yang masih perlu dilatih, lalu susun roadmap bersama Kiko.',
-            SkillBridgeRouteNames.skillGap,
-          );
+            ? ('Pilih tujuan karier', SkillBridgeRouteNames.careerGoal)
+            : count == 0
+                ? ('Tambah keterampilan', SkillBridgeRouteNames.evidenceReview)
+                : latest == null || stale
+                    ? ('Mulai analisis', SkillBridgeRouteNames.skillAnalysis)
+                    : ('Lihat skill gap', SkillBridgeRouteNames.skillGap);
+
+    Widget metric(IconData icon, String value, String label) => Expanded(
+      child: WorkflowCard(
+        padding: const EdgeInsets.all(13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: SbColors.teal, size: 20),
+            const SizedBox(height: 8),
+            WorkflowHero(value, size: 22),
+            WorkflowBody(label, size: 12),
+          ],
+        ),
+      ),
+    );
+
+    final actions = <(String, IconData, String)>[
+      ('Keterampilan & bukti', Icons.folder_open_outlined, SkillBridgeRouteNames.evidenceReview),
+      if (latest != null) ('Skill gap', Icons.insights_rounded, SkillBridgeRouteNames.skillGap),
+      ('Roadmap belajar', Icons.route_rounded, SkillBridgeRouteNames.roadmap),
+      ('Cari peluang', Icons.work_outline_rounded, SkillBridgeRouteNames.opportunities),
+      ('Pelacakan lamaran', Icons.assignment_outlined, SkillBridgeRouteNames.applicationTracking),
+      ('Aktivitas & notifikasi', Icons.notifications_none_rounded, SkillBridgeRouteNames.notifications),
+      ('Tanya Kiko', Icons.auto_awesome_rounded, SkillBridgeRouteNames.careerBridge),
+    ];
+
     return WorkflowScaffold(
       title: 'SkillBridge AI',
       selectedTab: 0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const WorkflowEyebrow('Beranda'),
+          const WorkflowEyebrow('BERANDA'),
           const SizedBox(height: 6),
-          WorkflowHero(name.isEmpty ? 'Halo!' : 'Halo, $name.', size: 28),
-          const SizedBox(height: 16),
-          if (_loading) ...[
-            const LinearProgressIndicator(),
-            const WorkflowBody('Memuat progresmu…'),
-          ],
+          WorkflowHero(name.isEmpty ? 'Selamat datang!' : 'Halo, $name.', size: 28),
+          const SizedBox(height: 3),
+          const WorkflowBody('Perjalanan kariermu, dalam satu tempat.', size: 13),
+          const SizedBox(height: 14),
+          if (_loading && _profile == null)
+            const WorkflowLoadingState(message: 'Menyiapkan dashboard…'),
           if (_error case final error?)
             WorkflowErrorState(message: error, onRetry: _load),
           WorkflowCard(
             color: SbColors.paleBlue,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const WorkflowEyebrow('Tujuan karier'),
-                const SizedBox(height: 6),
+                const WorkflowEyebrow('TUJUAN KARIER'),
+                const SizedBox(height: 5),
                 WorkflowHero(
-                  goal?['title'] ?? (_loading ? 'Memuat…' : 'Belum dipilih'),
+                  goal?['title']?.toString() ?? (_loading ? 'Memuat…' : 'Tentukan arah karier'),
                   size: 21,
                 ),
-                if (goal != null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => _visit(SkillBridgeRouteNames.careerGoal),
-                      child: const Text('Ubah tujuan'),
+                const SizedBox(height: 10),
+                WorkflowPrimaryButton(
+                  label: next.$1,
+                  onPressed: _loading ? null : () => _visit(next.$2),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              metric(Icons.psychology_alt_outlined, '$count', 'Skill tersimpan'),
+              const SizedBox(width: 8),
+              metric(Icons.track_changes_outlined, goal == null ? '0' : '1', 'Tujuan aktif'),
+              const SizedBox(width: 8),
+              metric(Icons.insights_outlined, '${_assessments.length}', 'Analisis'),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: const [
+              Expanded(child: WorkflowEyebrow('JELAJAHI PERJALANAN')),
+              WorkflowStatus('AKUN AKTIF'),
+            ],
+          ),
+          const SizedBox(height: 6),
+          WorkflowCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final (i, action) in actions.indexed) ...[
+                  if (i > 0) const Divider(height: 1, indent: 58),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    leading: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: SbColors.paleBlue,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(action.$2, color: SbColors.indigo, size: 20),
                     ),
-                  ),
-                if (!_loading) ...[
-                  const SizedBox(height: 8),
-                  WorkflowBody(next.$2, size: 15),
-                  const SizedBox(height: 14),
-                  WorkflowPrimaryButton(
-                    label: next.$1,
-                    onPressed: () => _visit(next.$3),
+                    title: Text(
+                      action.$1,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _visit(action.$3),
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          const WorkflowEyebrow('Perjalanan karier'),
-          for (final (name, icon, route) in [
-            (
-              'Keterampilan dan bukti',
-              Icons.folder_outlined,
-              SkillBridgeRouteNames.evidenceReview,
-            ),
-            if (latest != null)
-              (
-                'Kesenjangan keterampilan',
-                Icons.insights,
-                SkillBridgeRouteNames.skillGap,
-              ),
-            (
-              'Roadmap belajar',
-              Icons.route_outlined,
-              SkillBridgeRouteNames.roadmap,
-            ),
-            ('Cari peluang', Icons.search, SkillBridgeRouteNames.opportunities),
-            (
-              'Pelacakan lamaran',
-              Icons.work_outline,
-              SkillBridgeRouteNames.applicationTracking,
-            ),
-            (
-              'Notifikasi',
-              Icons.notifications_none,
-              SkillBridgeRouteNames.notifications,
-            ),
-            (
-              'Tanya Kiko',
-              Icons.auto_awesome,
-              SkillBridgeRouteNames.careerBridge,
-            ),
-          ])
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(icon, color: SbColors.teal),
-              title: Text(name),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _visit(route),
+          if (_loading && _profile != null)
+            const WorkflowLoadingState(
+              message: 'Memperbarui ringkasan…',
+              compact: true,
             ),
         ],
       ),
@@ -656,20 +653,41 @@ class _ConnectedProfileState extends State<ConnectedProfile> {
                 ),
               );
             }
-            if (!s.hasData) return const LinearProgressIndicator();
+            if (!s.hasData) return const WorkflowLoadingState(message: 'Memuat profil…');
             return WorkflowCard(
               color: SbColors.paleBlue,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  WorkflowHero(s.data!['display_name'] ?? '', size: 26),
-                  WorkflowBody(s.data!['headline'] ?? ''),
+                  Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(17),
+                        ),
+                        child: const Icon(Icons.person_rounded, size: 28, color: SbColors.indigo),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            WorkflowHero(s.data!['display_name'] ?? '', size: 22),
+                            WorkflowBody(s.data!['headline'] ?? 'Atur profil kariermu.', size: 13),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Sembunyikan detail aktivitas'),
-                    subtitle: const Text(
-                      'Hanya tampilkan kategori dan waktu di Aktivitas dan Notifikasi.',
-                    ),
+                    subtitle: const Text('Tampilkan kategori dan waktu saja.'),
                     value: s.data!['privacy']?['hide_activity_details'] == true,
                     onChanged: _saving ? null : _privacy,
                   ),
