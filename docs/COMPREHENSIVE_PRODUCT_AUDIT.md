@@ -115,6 +115,7 @@ Temuan tersebut merupakan pekerjaan konfigurasi rilis dan operasional, bukan per
 | `lib/sign_up_screen.dart` | Header dan form memakai gutter responsif. |
 | `lib/initial_evidence_review_screen.dart` | Gutter konten responsif. |
 | `test/design_tokens_test.dart` | Tes skala spacing dan breakpoint. |
+| `.github/workflows/branch-validation.yml` | Workflow Flutter analyzer, tes, Web release build dengan public dummy config, dan Node utility tests. Workflow file sudah terdaftar aktif, tetapi belum ada run yang teramati pada commit branch ini. |
 | `docs/COMPREHENSIVE_PRODUCT_AUDIT.md` | Laporan audit dan batas verifikasi. |
 
 ## 7. Hasil pengujian
@@ -122,13 +123,19 @@ Temuan tersebut merupakan pekerjaan konfigurasi rilis dan operasional, bukan per
 | Pemeriksaan | Status |
 |---|---|
 | Inspeksi source code | PASS untuk temuan yang dilaporkan. |
-| Tes token spacing | ADDED, NOT RUN. |
-| `flutter analyze` | NOT TESTED pada sesi ini. |
-| `flutter test` | NOT TESTED pada sesi ini. |
-| Deno/type checks dan SQL tests | NOT TESTED pada sesi ini. |
-| Flutter Web release build | NOT TESTED pada sesi ini. |
-| Golden screenshot dan ukuran layar 320–1920 px | NEEDS MANUAL VERIFICATION. |
-| Live Supabase/Groq integration | NOT TESTED; tidak ada request yang dikirim ke backend produksi. |
+| Source contract check | PASS: 13/13 pemeriksaan statis atas file branch (token skala, breakpoint, pemakaian helper, layout footer/header, dan import halaman). Ini bukan Flutter runtime test. |
+| Tes token spacing | ADDED, NOT RUN. Toolchain Flutter/Dart tidak tersedia pada runner percakapan. |
+| `flutter analyze` | BLOCKED: Flutter/Dart tidak terpasang; terminal juga tidak dapat mengunduh SDK dari GitHub. |
+| `flutter test` | BLOCKED: Flutter/Dart tidak terpasang. Unit test spacing dan suite lengkap belum dieksekusi. |
+| Deno/type checks dan SQL tests | BLOCKED: Deno, Supabase CLI, PostgreSQL client, dan container runtime tidak tersedia. |
+| Flutter Web release build | BLOCKED: Flutter tidak terpasang. Workflow CI ditambahkan di branch, tetapi GitHub tidak mengembalikan workflow run untuk commit ini. |
+| Node utility tests | NOT RUN: source repository tidak dapat di-checkout pada terminal karena DNS ke GitHub tidak tersedia. |
+| Golden screenshot dan ukuran layar 320–1920 px | NEEDS MANUAL VERIFICATION; belum tersedia Flutter/browser runtime. |
+| Live Supabase/Groq integration | NOT RUN: tidak ada `SUPABASE_URL`, publishable key, service-role access, atau Supabase CLI/PowerShell dalam lingkungan ini. Harness live membuat akun/fixture uji dan menghapusnya, jadi perlu dijalankan secara sengaja pada project staging terisolasi, bukan diasumsikan aman pada data produksi. |
+
+Pada sesi eksekusi 25 Desember 2026, environment diperiksa langsung: `flutter`, `dart`, `deno`, `supabase`, `psql`, `docker`, dan `podman` tidak ditemukan; environment variable bernama `SUPABASE_*` juga tidak tersedia. `git clone` dari GitHub gagal karena DNS/network tidak dapat menjangkau host. GitHub Actions melaporkan workflow file branch berstatus active, tetapi `fetch_commit_workflow_runs` untuk commit branch mengembalikan daftar kosong. Karena itu tidak ada hasil CI yang dapat diklaim.
+
+Ke-13 pemeriksaan source contract yang dapat dijalankan terhadap file di GitHub lulus. Pemeriksaan tersebut hanya memastikan token, breakpoint, referensi helper, dan struktur source; tidak membuktikan kode Dart dapat dikompilasi atau widget tampil benar.
 
 Dokumentasi audit sebelumnya mencatat hasil pengujian pada baseline terdahulu. Hasil tersebut tidak dianggap sebagai pengujian ulang terhadap commit branch ini.
 
