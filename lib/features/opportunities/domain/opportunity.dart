@@ -55,8 +55,8 @@ class Opportunity {
 
   String get typeLabel => switch (type) {
     OpportunityType.internship => 'Magang',
-    OpportunityType.fullTime => 'Full-time',
-    OpportunityType.contract => 'Kontrak',
+    OpportunityType.fullTime => 'Penuh waktu',
+    OpportunityType.contract => 'Kontrak / proyek',
   };
 }
 

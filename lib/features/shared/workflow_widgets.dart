@@ -42,7 +42,11 @@ class WorkflowScaffold extends StatelessWidget {
       children: [
         OrbitHeader(
           title,
-          back: onBack ?? () => Navigator.maybePop(context),
+          back:
+              onBack ??
+              (Navigator.canPop(context)
+                  ? () => Navigator.maybePop(context)
+                  : null),
           rank: selectedTab != null,
           brand: selectedTab == null,
         ),
@@ -59,7 +63,8 @@ class WorkflowScaffold extends StatelessWidget {
           ),
         ),
         ?footer,
-        if (selectedTab case final tab?) OrbitNav(selected: tab),
+        if (MediaQuery.viewInsetsOf(context).bottom == 0 && selectedTab != null)
+          OrbitNav(selected: selectedTab!),
       ],
     ),
   );
@@ -92,11 +97,11 @@ class WorkflowPrimaryButton extends StatelessWidget {
   final Color background;
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 52,
     width: double.infinity,
     child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 52),
         backgroundColor: background,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16),

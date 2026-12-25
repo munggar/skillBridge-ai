@@ -1,3 +1,6 @@
+import 'agent_review.dart';
+import '../../applications/domain/application.dart';
+
 import 'dart:async';
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -70,7 +73,35 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
   late final List<(String, bool)> _messages = widget.agentService == null
       ? OrbitSession.forStore(widget.store).messages
       : [];
-  String _health = 'Checking connection';
+  String _health = 'Memeriksa koneksi';
+  final _trace = <int, List<String>>{};
+  final _anchor = GlobalKey();
+  bool _retrySend = false;
+  int _checkNumber = 0;
+  void _remember(int index, Object? tools) {
+    if (tools is List) {
+      _trace[index] = tools
+          .whereType<String>()
+          .map((t) => toolLabels[t])
+          .whereType<String>()
+          .toSet()
+          .toList();
+    }
+  }
+
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _anchor.currentContext == null) return;
+      Scrollable.ensureVisible(
+        _anchor.currentContext!,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -81,18 +112,22 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
   }
 
   Future<void> _check() async {
-    setState(() => _health = 'Checking connection');
+    final check = ++_checkNumber;
+    setState(() => _health = 'Memeriksa koneksi');
     try {
       final ok = await widget.agentService!.health();
-      if (mounted) {
-        setState(() => _health = ok ? 'Connected' : 'Request failed');
+      if (mounted && check == _checkNumber) {
+        setState(() => _health = ok ? 'Terhubung' : 'Permintaan gagal');
       }
     } catch (e) {
-      if (mounted) setState(() => _health = backendMessage(e));
+      if (mounted && check == _checkNumber) {
+        setState(() => _health = backendMessage(e));
+      }
     }
   }
 
   Future<void> _restore() async {
+    _retrySend = false;
     setState(() {
       _loading = true;
       _error = null;
@@ -104,14 +139,21 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
       setState(() {
         _pendingActions = pending;
         _conversationId = items.lastOrNull?['conversation_id'] as String?;
-        _messages
-          ..clear()
-          ..addAll(
-            items
-                .where((e) => e['conversation_id'] == _conversationId)
-                .map((m) => (m['content'] as String, m['role'] == 'user')),
-          );
+        _messages.clear();
+        _trace.clear();
+        for (final row in items.where(
+          (e) => e['conversation_id'] == _conversationId,
+        )) {
+          _remember(_messages.length, row['metadata']?['tools']);
+          _messages.add((
+            row['role'] == 'assistant'
+                ? chatText(row['content'])
+                : row['content'] as String,
+            row['role'] == 'user',
+          ));
+        }
       });
+      if (_messages.isNotEmpty || pending.isNotEmpty) _reveal();
     } catch (e) {
       if (mounted) setState(() => _error = backendMessage(e));
     } finally {
@@ -122,6 +164,7 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
   bool _loading = false;
   String? _error;
   bool _approved = false;
+  String _localProposal = 'Latihan integrasi API · 45 menit';
   String? _conversationId;
   List<Map<String, dynamic>> _pendingActions = const [];
   late final LocalCareerBridgeAgentService _service =
@@ -135,13 +178,25 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
 
   Future<void> _send() async {
     final prompt = _controller.text.trim();
-    if (prompt.isEmpty || _loading) return;
+    if (_loading) return;
+    if (prompt.isEmpty || prompt.length > 4000) {
+      setState(() {
+        _error = 'Tulis pertanyaan dalam 1 sampai 4.000 karakter.';
+        _retrySend = false;
+      });
+      return;
+    }
+    _checkNumber++;
     setState(() {
       _loading = true;
       _error = null;
       _lastPrompt = prompt;
-      _messages.add((prompt, true));
+      if (!_retrySend || _messages.lastOrNull != (prompt, true)) {
+        _messages.add((prompt, true));
+      }
+      _retrySend = true;
       _controller.clear();
+      _reveal();
     });
     try {
       String answer;
@@ -151,21 +206,27 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           conversationId: _conversationId,
         );
         _conversationId = response['conversation_id'] as String?;
-        answer =
-            response['message'] as String? ?? 'Respons CareerBridge kosong.';
+        final message = response['message'] as String?;
+        if (message == null || message.trim().isEmpty) {
+          throw const FormatException('Jawaban Kiko kosong. Coba lagi.');
+        }
+        answer = chatText(message);
         _pendingActions = [
           ..._pendingActions,
           ...(response['pending_actions'] as List? ?? const [])
               .whereType<Map>()
               .map((item) => Map<String, dynamic>.from(item)),
         ];
-        _health = 'Connected';
+        _remember(_messages.length, response['tools']);
+        _health = 'Terhubung';
       } else {
         answer = await _service.respond(prompt);
       }
       if (!mounted) return;
       setState(() {
+        _retrySend = false;
         _messages.add((answer, false));
+        _reveal();
         _loading = false;
       });
     } on AgentServiceException {
@@ -178,7 +239,7 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
       if (!mounted) return;
       setState(() {
         _error = backendMessage(e);
-        _health = 'Request failed';
+        _health = _error!;
         _loading = false;
       });
     }
@@ -189,8 +250,8 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Tinjau usulan agen'),
-        content: const Text(
-          'Usulan hanya akan disimpan sebagai keputusan lokal setelah kamu memilih. Tidak ada tindakan eksternal.',
+        content: Text(
+          '$_localProposal\n\nKeputusan ini hanya disimpan selama simulasi. Tidak ada tindakan eksternal.',
         ),
         actions: [
           TextButton(
@@ -210,29 +271,33 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
     );
     if (!mounted || choice == null) return;
     if (choice == 'edit') {
-      final editController = TextEditingController(
-        text: 'Latihan integrasi API · 45 menit',
-      );
+      var draft = _localProposal;
       final edited = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Edit usulan'),
-          content: TextField(controller: editController, autofocus: true),
+          content: TextFormField(
+            initialValue: draft,
+            onChanged: (value) => draft = value,
+            autofocus: true,
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Batal'),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(context, editController.text),
+              onPressed: () => Navigator.pop(context, draft),
               child: const Text('Simpan revisi'),
             ),
           ],
         ),
       );
-      editController.dispose();
       if (!mounted || edited == null || edited.trim().isEmpty) return;
-      setState(() => _approved = false);
+      setState(() {
+        _approved = false;
+        _localProposal = edited.trim();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -257,14 +322,41 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
   @override
   Widget build(BuildContext context) => WorkflowScaffold(
     title: 'Kiko',
-    onBack: () => Navigator.maybePop(context),
+    onBack: widget.agentService == null
+        ? () => Navigator.maybePop(context)
+        : null,
     selectedTab: 5,
+    footer: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 6, 18, 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: TextField(
+          controller: _controller,
+          minLines: 1,
+          maxLines: 3,
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _send(),
+          decoration: InputDecoration(
+            labelText: 'Tanyakan pada Kiko',
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            suffixIcon: IconButton(
+              tooltip: 'Kirim',
+              onPressed: _loading ? null : _send,
+              icon: const Icon(Icons.send),
+            ),
+          ),
+        ),
+      ),
+    ),
+
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WorkflowEyebrow(
           widget.agentService == null
-              ? 'Asisten karier · mock service'
+              ? 'Asisten karier · demo lokal'
               : 'CareerBridge · $_health',
         ),
         const SizedBox(height: 6),
@@ -279,11 +371,11 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
         const SizedBox(height: 8),
         if (widget.agentService == null)
           const _Notice(
-            'Demo lokal. Jawaban deterministik, bukan hasil model AI. Tidak ada tindakan penting yang berjalan tanpa persetujuan.',
+            'Jawaban contoh. Kamu bisa mencoba persetujuan tanpa mengubah akun.',
           )
         else
           const _Notice(
-            'CareerBridge membaca data akunmu. Usulan yang mengubah data menunggu persetujuan sebelum dijalankan.',
+            'Saat kamu bertanya, Kiko membaca profil, tujuan, keterampilan, analisis, dan roadmap. Usulan baru dijalankan jika kamu setujui.',
           ),
         const SizedBox(height: 12),
         Center(
@@ -297,7 +389,7 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           Wrap(
             children: [
               TextButton(
-                onPressed: _health == 'Checking connection' ? null : _check,
+                onPressed: _health == 'Memeriksa koneksi' ? null : _check,
                 child: const Text('Periksa koneksi'),
               ),
               TextButton(
@@ -310,7 +402,11 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           spacing: 6,
           children: [
             for (final q in [
-              'Bantu aku naik level!',
+              if (widget.agentService != null) ...[
+                'Apa keterampilan yang sudah saya simpan?',
+                'Susun roadmap belajar saya',
+              ] else
+                'Bantu aku naik level!',
               'Apa bekal buat magang?',
               'Skill API wajib nggak?',
               if (widget.agentService == null) ...[
@@ -353,11 +449,22 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
               ),
           ],
         ),
-        if (_messages.isEmpty)
+        if (_messages.isEmpty && !_loading)
           const _Notice(
             'Coba tanyakan: “Apa langkah belajar berikutnya?” atau “Tunjukkan peluang kerja”.',
           ),
-        for (final message in _messages) ...[
+        for (final (i, message) in _messages.indexed) ...[
+          if (_trace[i]?.isNotEmpty == true)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: WorkflowBody(
+                [
+                  'Langkah Kiko · ${_trace[i]!.join(" · ")}',
+                  if (_trace[i]!.contains(toolLabels['get_user_skills'])) 'Tingkat di profil kamu isi sendiri. Estimasi AI mengikuti bukti yang tersedia.',
+                ].join('\n'),
+                size: 14,
+              ),
+            ),
           Align(
             alignment: message.$2
                 ? Alignment.centerRight
@@ -378,11 +485,27 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        if (_loading) const LinearProgressIndicator(),
+        SizedBox(key: _anchor, height: 1),
+        if (_loading) ...[
+          const LinearProgressIndicator(),
+          Semantics(
+            liveRegion: true,
+            child: WorkflowBody(
+              _retrySend
+                  ? 'Kiko sedang meninjau pertanyaanmu…'
+                  : 'Memuat percakapan dan usulan…',
+              size: 14,
+            ),
+          ),
+        ],
         if (_error != null) ...[
           _Notice(_error!, color: const Color(0xFFFFF0E9)),
           TextButton.icon(
-            onPressed: _lastPrompt.isEmpty ? _restore : _sendLast,
+            onPressed: _retrySend
+                ? _sendLast
+                : widget.agentService == null
+                ? () => setState(() => _error = null)
+                : _restore,
             icon: const Icon(Icons.refresh),
             label: const Text('Coba lagi'),
           ),
@@ -400,7 +523,7 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
             ),
         ],
         for (final action in _pendingActions)
-          _ActionApprovalCard(
+          AgentReview(
             key: ValueKey(
               action['updated_at'].toString() + action['id'].toString(),
             ),
@@ -408,23 +531,6 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
             service: widget.agentService!,
             onChanged: _restore,
           ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _controller,
-          minLines: 1,
-          maxLines: 3,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => _send(),
-          decoration: InputDecoration(
-            labelText: 'Tanyakan pada CareerBridge',
-            border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
-              tooltip: 'Kirim',
-              onPressed: _loading ? null : _send,
-              icon: const Icon(Icons.send),
-            ),
-          ),
-        ),
       ],
     ),
   );
@@ -436,145 +542,6 @@ class _CareerBridgeScreenState extends State<CareerBridgeScreen> {
     }
     _controller.text = _lastPrompt;
     await _send();
-  }
-}
-
-class _ActionApprovalCard extends StatefulWidget {
-  const _ActionApprovalCard({
-    super.key,
-    required this.action,
-    required this.service,
-    required this.onChanged,
-  });
-  final Map<String, dynamic> action;
-  final CareerAgentService service;
-  final VoidCallback onChanged;
-  @override
-  State<_ActionApprovalCard> createState() => _ActionApprovalCardState();
-}
-
-class _ActionApprovalCardState extends State<_ActionApprovalCard> {
-  bool _busy = false;
-  String? _error;
-  late Map<String, dynamic>? _editedArguments =
-      widget.action['edited_arguments'] as Map<String, dynamic>?;
-  late String _version = widget.action['updated_at'] as String;
-  Future<void> _decide(String decision, [Map<String, dynamic>? edited]) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final result = await widget.service.decideAction(
-        actionId: widget.action['id'] as String,
-        version: _version,
-        decision: decision,
-        editedArguments: edited,
-      );
-      if (!mounted) return;
-      if (result['requires_confirmation'] == true) {
-        setState(() {
-          _busy = false;
-          _version = result['action']['updated_at'];
-          _editedArguments = Map<String, dynamic>.from(
-            (result['action'] as Map)['edited_arguments'] as Map? ?? {},
-          );
-        });
-      } else {
-        final status = result['action']['status'];
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              status == 'executed'
-                  ? 'Tindakan berhasil dijalankan.'
-                  : 'Usulan ditolak.',
-            ),
-          ),
-        );
-        widget.onChanged();
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = backendMessage(e);
-        });
-      }
-    }
-  }
-
-  Future<void> _edit() async {
-    final arguments = Map<String, dynamic>.from(
-      _editedArguments ?? widget.action['arguments'] as Map? ?? {},
-    );
-    final title = TextEditingController(
-      text:
-          (arguments['title'] ??
-                  arguments['cover_letter'] ??
-                  arguments['note'] ??
-                  arguments['opportunity_id'] ??
-                  '')
-              .toString(),
-    );
-    final value = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Edit usulan'),
-        content: TextField(
-          controller: title,
-          autofocus: true,
-          minLines: 2,
-          maxLines: 5,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, title.text.trim()),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
-    );
-    title.dispose();
-    if (value == null || value.isEmpty || !mounted) return;
-    if (arguments.containsKey('title')) {
-      arguments['title'] = value;
-    } else if (arguments.containsKey('cover_letter')) {
-      arguments['cover_letter'] = value;
-    } else if (arguments.containsKey('application_id')) {
-      arguments['note'] = value;
-    } else {
-      arguments['opportunity_id'] = value;
-    }
-    await _decide('edit', arguments);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final args =
-        _editedArguments ?? (widget.action['arguments'] as Map? ?? const {});
-    return _Notice(
-      '${widget.action['tool_name']}\n${args.entries.map((entry) => '${entry.key}: ${entry.value}').join('\n')}',
-      color: const Color(0xFFE7F0FF),
-      actions: _busy
-          ? const [CircularProgressIndicator()]
-          : [
-              TextButton(
-                onPressed: () => _decide('reject'),
-                child: const Text('Tolak'),
-              ),
-              TextButton(onPressed: _edit, child: const Text('Edit')),
-              FilledButton(
-                onPressed: () => _decide('approve'),
-                child: const Text('Setujui'),
-              ),
-              if (_error != null)
-                Text(_error!, style: const TextStyle(color: Colors.red)),
-            ],
-    );
   }
 }
 
@@ -841,6 +808,55 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _notifications = const [];
+  bool _hidden = true;
+  String _title(Map<String, dynamic> item) {
+    final status = '${item['title']}'.split(' · ').last;
+    return switch (item['type']) {
+      'ai_action_requests' =>
+        _hidden ? 'Kiko' : 'Kiko · ${actionStatus(status)}',
+      'applications' ||
+      'application_status' => _hidden ? 'Lamaran' : item['title'],
+      'roadmaps' => _hidden ? 'Roadmap' : item['title'],
+      'roadmap_milestones' =>
+        _hidden
+            ? 'Roadmap'
+            : switch (status) {
+                'completed' => 'Langkah selesai',
+                'in_progress' => 'Langkah sedang dikerjakan',
+                'pending' || 'not_started' => 'Langkah belum selesai',
+                _ => 'Progres diperbarui',
+              },
+      'skill_assessments' => _hidden ? 'Keterampilan' : item['title'],
+      _ => _hidden ? 'Aktivitas akun' : item['title'] ?? 'Notifikasi',
+    };
+  }
+
+  String _detail(Map<String, dynamic> item) {
+    final date = DateTime.tryParse('${item['created_at']}')?.toLocal();
+    final l = MaterialLocalizations.of(context);
+    final body = item['body'];
+    final description = switch (item['type']) {
+      'application_status' => switch (body) {
+        'ready_to_submit' => ApplicationStatus.readyToSubmit.label,
+        'under_review' => ApplicationStatus.underReview.label,
+        _ =>
+          ApplicationStatus.values
+                  .where((v) => v.name == body)
+                  .firstOrNull
+                  ?.label ??
+              'Lihat riwayat lamaran',
+      },
+      'roadmaps' || 'roadmap_milestones' => body ?? '',
+      _ => '',
+    };
+    return [
+      if (item['read_at'] == null) 'Baru',
+      if (date != null)
+        '${date.day}/${date.month}/${date.year} · ${l.formatTimeOfDay(TimeOfDay.fromDateTime(date), alwaysUse24HourFormat: true)}',
+      if (!_hidden && description.isNotEmpty) description,
+    ].join(' · ');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -854,6 +870,8 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     });
     try {
       await _stream?.cancel();
+      _hidden = true;
+      _hidden = await widget.notificationService!.hideDetails();
       _notifications = await widget.notificationService!.list();
       if (mounted) {
         _stream = widget.notificationService!.watch().listen(
@@ -885,7 +903,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
         ModalRoute.of(context)?.settings.name == SkillBridgeRouteNames.activity
         ? 'Aktivitas'
         : 'Notifikasi',
-    onBack: () => Navigator.pop(context),
+    onBack: widget.notificationService == null
+        ? () => Navigator.maybePop(context)
+        : null,
     selectedTab: 3,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -908,7 +928,9 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
         Text(
           widget.notificationService == null
               ? 'Empat notifikasi contoh. Pilih untuk membuka konteksnya.'
-              : 'Pembaruan akun tersimpan secara aman.',
+              : _hidden
+              ? 'Detail disembunyikan melalui Profil.'
+              : 'Ketuk pembaruan untuk melihat detailnya.',
           style: const TextStyle(color: SbColors.muted),
         ),
         if (widget.notificationService != null) ...[
@@ -922,31 +944,33 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
             ),
           if (!_loading && _error == null && _notifications.isEmpty)
             const _Notice('Belum ada notifikasi.'),
-          for (final item in _notifications)
-            _NotificationTile(
-              title: '${item['title'] ?? 'Notifikasi'}',
-              detail: '${item['body'] ?? ''}',
-              onTap: () async {
-                final id = item['id'] as String?;
-                if (id != null && item['read_at'] == null) {
-                  try {
-                    await widget.notificationService!.markRead(id);
-                  } catch (e) {
-                    if (mounted) setState(() => _error = backendMessage(e));
-                    return;
+          if (!_loading && _error == null)
+            for (final item in _notifications)
+              _NotificationTile(
+                title: _title(item),
+                detail: _detail(item),
+                onTap: () async {
+                  final id = item['id'] as String?;
+                  if (id != null && item['read_at'] == null) {
+                    try {
+                      await widget.notificationService!.markRead(id);
+                    } catch (e) {
+                      if (mounted) setState(() => _error = backendMessage(e));
+                      return;
+                    }
                   }
-                }
-                if (!context.mounted) return;
-                Navigator.pushNamed(context, switch (item['type']) {
-                  'applications' || 'application_status' =>
-                    SkillBridgeRouteNames.applicationTracking,
-                  'roadmaps' ||
-                  'roadmap_milestones' => SkillBridgeRouteNames.roadmap,
-                  'skill_assessments' => SkillBridgeRouteNames.skillGap,
-                  _ => SkillBridgeRouteNames.careerBridge,
-                });
-              },
-            ),
+                  if (!context.mounted) return;
+                  await Navigator.pushNamed(context, switch (item['type']) {
+                    'applications' || 'application_status' =>
+                      SkillBridgeRouteNames.applicationTracking,
+                    'roadmaps' ||
+                    'roadmap_milestones' => SkillBridgeRouteNames.roadmap,
+                    'skill_assessments' => SkillBridgeRouteNames.skillGap,
+                    _ => SkillBridgeRouteNames.careerBridge,
+                  });
+                  if (mounted) await _load();
+                },
+              ),
         ] else ...[
           const SizedBox(height: 12),
           _NotificationTile(

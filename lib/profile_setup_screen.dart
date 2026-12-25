@@ -42,6 +42,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   String _segment = 'Mahasiswa';
   String _domain = 'Teknologi';
   bool _saving = false;
+  bool _restoreFailed = false;
+  bool _restoring = false;
   String? _saveError;
 
   Map<String, dynamic> _privacy = {};
@@ -55,7 +57,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _restore() async {
-    setState(() => _saving = true);
+    setState(() {
+      _restoring = true;
+      _restoreFailed = false;
+      _saveError = null;
+    });
     try {
       final row = await widget.profileService!.getMine();
       if (!mounted) return;
@@ -71,14 +77,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       }
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _saveError =
-              'Profil gagal dimuat. Buka kembali untuk mencoba lagi.',
-        );
+        setState(() {
+          _restoreFailed = true;
+          _restoring = false;
+          _saveError =
+              'Profil belum bisa dimuat. Periksa koneksi lalu coba lagi.';
+        });
       }
       return;
     }
-    if (mounted) setState(() => _saving = false);
+    if (mounted) setState(() => _restoring = false);
   }
 
   static const _domainSkills = <String, List<String>>{
@@ -187,15 +195,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Fokus pada mahasiswa tingkat akhir dan lulusan baru. Kampus tidak wajib; pengalaman kerja relevan dapat ditambahkan.',
+                          'Informasi kampus dan pengalaman kerja bersifat opsional.',
                           style: _body(16),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Gulir untuk melengkapi bidang karier dan bukti awal.',
+                          widget.profileService == null
+                              ? 'Gulir untuk melengkapi bidang karier dan bukti awal.'
+                              : 'Isi nama dan pilih bidang. Kamu bisa mengubahnya nanti.',
                           style: _body(14),
                         ),
                         const SizedBox(height: 16),
+                        if (_restoring) const LinearProgressIndicator(),
+                        if (_restoreFailed)
+                          Text(_saveError!, style: _ui(15, color: Colors.red)),
                         _card(
                           title: 'STATUS SAAT INI · PILIH SATU',
                           child: Column(
@@ -377,22 +390,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 style: _ui(16, color: muted),
                               ),
                               const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: _reviewEvidence,
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(48),
-                                  backgroundColor: paleIndigo,
-                                  foregroundColor: indigo,
-                                  side: BorderSide.none,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                              if (widget.profileService == null)
+                                OutlinedButton(
+                                  onPressed: _reviewEvidence,
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(48),
+                                    backgroundColor: paleIndigo,
+                                    foregroundColor: indigo,
+                                    side: BorderSide.none,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Tinjau bukti awal',
+                                    style: _ui(16, color: indigo),
                                   ),
                                 ),
-                                child: Text(
-                                  'Tinjau bukti awal',
-                                  style: _ui(16, color: indigo),
-                                ),
-                              ),
                             ],
                           ),
                         ),
@@ -409,7 +423,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               width: double.infinity,
               height: 52,
               child: FilledButton(
-                onPressed: _saving ? null : _continue,
+                onPressed: _saving || _restoring
+                    ? null
+                    : _restoreFailed
+                    ? _restore
+                    : _continue,
                 style: FilledButton.styleFrom(
                   backgroundColor: teal,
                   foregroundColor: Colors.white,
@@ -425,8 +443,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 28),
                         child: Text(
-                          _saving
+                          _restoreFailed
+                              ? 'Coba lagi'
+                              : _restoring
+                              ? 'Memuat profil…'
+                              : _saving
                               ? 'Menyimpan profil…'
+                              : widget.profileService != null
+                              ? 'Simpan dan pilih tujuan'
                               : 'Lanjut ke bukti awal',
                           textAlign: TextAlign.center,
                           style: _ui(16, color: Colors.white),
@@ -464,6 +488,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   Future<void> _continue() async {
     FocusManager.instance.primaryFocus?.unfocus();
+    if (_saving || _restoreFailed || _restoring) return;
     if (_nameController.text.trim().isEmpty) {
       setState(() => _saveError = 'Nama lengkap wajib diisi.');
       ScaffoldMessenger.of(context).showSnackBar(

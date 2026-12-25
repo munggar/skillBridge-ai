@@ -11,13 +11,13 @@ enum ApplicationStatus {
 
 extension ApplicationStatusLabel on ApplicationStatus {
   String get label => switch (this) {
-    ApplicationStatus.draft => 'Draft',
-    ApplicationStatus.readyToSubmit => 'Ready to submit',
-    ApplicationStatus.submitted => 'Submitted',
-    ApplicationStatus.underReview => 'Under review',
-    ApplicationStatus.interview => 'Interview',
-    ApplicationStatus.accepted => 'Accepted',
-    ApplicationStatus.rejected => 'Rejected',
+    ApplicationStatus.draft => 'Draf',
+    ApplicationStatus.readyToSubmit => 'Disetujui · siap dikirim',
+    ApplicationStatus.submitted => 'Sudah dikirim',
+    ApplicationStatus.underReview => 'Sedang ditinjau',
+    ApplicationStatus.interview => 'Wawancara',
+    ApplicationStatus.accepted => 'Diterima',
+    ApplicationStatus.rejected => 'Ditolak',
     ApplicationStatus.withdrawn => 'Ditarik',
   };
 

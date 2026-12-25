@@ -78,9 +78,26 @@ class SkillsService {
           .single();
 }
 
+class CareerReadiness {
+  const CareerReadiness(this.goal, this.skills);
+  final Map<String, dynamic>? goal;
+  final List<Map<String, dynamic>> skills;
+  static Future<CareerReadiness> load(SupabaseClient client) async {
+    final (goals, skills) = await (
+      CareerGoalService(client).list(),
+      SkillsService(client).mine(),
+    ).wait;
+    return CareerReadiness(
+      goals.where((g) => g['is_active'] == true).firstOrNull,
+      skills,
+    );
+  }
+}
+
 class SkillAnalysisService {
   const SkillAnalysisService(this.client);
   final SupabaseClient client;
+  Future<CareerReadiness> readiness() => CareerReadiness.load(client);
   Future<Map<String, dynamic>> create({String? careerGoalId}) async {
     final result = await client.functions.invoke(
       'skill-analysis',
@@ -109,6 +126,7 @@ class RoadmapService {
       .select('*, roadmap_milestones(*)')
       .order('sequence', referencedTable: 'roadmap_milestones')
       .order('created_at', ascending: false);
+  Future<CareerReadiness> readiness() => CareerReadiness.load(client);
   Future<void> updateMilestone(String id, String status) async => await client
       .from('roadmap_milestones')
       .update({
@@ -219,6 +237,29 @@ class ApplicationService {
 class CareerAgentService {
   const CareerAgentService(this.client);
   final SupabaseClient client;
+
+  Future<List<Map<String, dynamic>>> alternatives() =>
+      OpportunityService(client).search();
+  Future<String> targetName(Map<String, dynamic> args) async {
+    String? id = args['opportunity_id'];
+    if (args['application_id'] case final String applicationId) {
+      final row = await client
+          .from('applications')
+          .select('opportunity_id')
+          .eq('id', applicationId)
+          .eq('user_id', client.auth.currentUser!.id)
+          .single();
+      id = row['opportunity_id'];
+    }
+    if (id == null) throw const FormatException('Tujuan tidak tersedia.');
+    final job = await client
+        .from('opportunities')
+        .select('title,company')
+        .eq('id', id)
+        .single();
+    return '${job["title"]} · ${job["company"]}';
+  }
+
   Future<bool> health() async {
     final response = await client.functions.invoke(
       'ai-health',
@@ -237,7 +278,7 @@ class CareerAgentService {
   Future<List<Map<String, dynamic>>> recent() async {
     final rows = await client
         .from('ai_messages')
-        .select('conversation_id,role,content')
+        .select('conversation_id,role,content,metadata')
         .eq('user_id', client.auth.currentUser!.id)
         .inFilter('role', ['user', 'assistant'])
         .order('created_at', ascending: false)
@@ -251,7 +292,13 @@ class CareerAgentService {
   }) async {
     final response = await client.functions.invoke(
       'career-agent',
-      body: {'message': message, 'conversation_id': ?conversationId},
+      body: {
+        'message': message,
+        'conversation_id': ?conversationId,
+        if (message == 'Apa keterampilan yang sudah saya simpan?')
+          'intent': 'skills',
+        if (message == 'Susun roadmap belajar saya') 'intent': 'roadmap',
+      },
     );
     return Map<String, dynamic>.from(response.data as Map);
   }
@@ -276,6 +323,11 @@ class CareerAgentService {
 }
 
 class NotificationService {
+  Future<bool> hideDetails() async {
+    final profile = await ProfileService(client).getMine();
+    return profile['privacy']?['hide_activity_details'] == true;
+  }
+
   const NotificationService(this.client);
   final SupabaseClient client;
   Future<List<Map<String, dynamic>>> list() async => await client
@@ -426,7 +478,7 @@ class StorageService {
 
 String backendMessage(Object error) {
   if (error is AuthException) {
-    return 'Authentication required · Silakan masuk kembali.';
+    return 'Sesi berakhir. Masuk kembali.';
   }
   if (error is PostgrestException) {
     return error.code == '42501'
@@ -438,16 +490,16 @@ String backendMessage(Object error) {
   final details = error.details;
   final info = details is Map ? details['error'] : null;
   final code = info is Map ? info['code'] : null;
-  if (error.status == 401) return 'Authentication required · Masuk kembali.';
+  if (error.status == 401) return 'Sesi berakhir. Masuk kembali.';
   if (error.status == 429) {
-    return 'Rate limited · Tunggu sebentar sebelum mencoba lagi.';
+    return 'Batas permintaan tercapai. Tunggu sebentar lalu coba lagi.';
   }
   return switch (code) {
-    'key_missing' => 'API key not configured · Hubungi pengelola.',
-    'provider_config' || 'provider_credentials' || 'model_unavailable' =>
-      'Provider unavailable · Pengelola perlu memeriksa konfigurasi Groq.',
-    'provider_unavailable' =>
-      'Provider unavailable · Coba lagi beberapa saat lagi.',
+    'key_missing' => 'AI belum dikonfigurasi. Hubungi pengelola.',
+    'provider_config' ||
+    'provider_credentials' ||
+    'model_unavailable' => 'Layanan AI tidak tersedia. Hubungi pengelola.',
+    'provider_unavailable' => 'Layanan AI tidak tersedia. Coba lagi nanti.',
     'goal_required' => 'Pilih tujuan karier terlebih dahulu.',
     'skills_required' => 'Tambahkan keterampilan sebelum analisis.',
     'expired' => 'Usulan kedaluwarsa. Minta usulan baru.',
@@ -458,9 +510,9 @@ String backendMessage(Object error) {
     'evidence_required' => 'Masukkan bukti dari portal atau email.',
     'duplicate' => 'Draf sudah ada. Buka pelacakan lamaran.',
     'tool_limit' || 'tool_invalid' || 'invalid_response' =>
-      'Request failed · Coba satu permintaan yang lebih spesifik.',
+      'Permintaan gagal. Coba satu permintaan yang lebih spesifik.',
     'database_error' =>
-      'Request failed · Penyimpanan bermasalah. Muat ulang data.',
-    _ => 'Request failed · Coba lagi.',
+      'Permintaan gagal. Penyimpanan bermasalah. Muat ulang data.',
+    _ => 'Permintaan gagal. Coba lagi.',
   };
 }

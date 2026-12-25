@@ -337,7 +337,7 @@ class _ApplicationAssistantScreenState
                   const SizedBox(height: 5),
                   WorkflowBody(
                     _connected
-                        ? 'File disimpan di bucket privat dan hanya dapat diakses akunmu.'
+                        ? 'CV wajib, dokumen pendukung opsional. PDF, JPG, PNG atau WebP hingga 20 MB per file. Hanya akunmu yang bisa membukanya.'
                         : 'Pemilih berkas belum terhubung. Nama berikut hanya placeholder dan tidak melampirkan file nyata.',
                     size: 14,
                   ),
@@ -733,7 +733,7 @@ class ApplicationTrackingScreen extends StatelessWidget {
                   '\n${record.fullName} · ${record.email}\n${record.cvLabel ?? ""}\n${record.supportingDocumentLabels.join(", ")}\n${record.coverLetter}\n',
                 ),
                 const Text(
-                  'Hanya memperbarui pelacakan. Lamaran tidak dikirim ke perusahaan.',
+                  'SkillBridge hanya mencatat status. Kirim lamaran sendiri melalui kanal resmi perusahaan.',
                 ),
                 if (proof)
                   TextField(
@@ -741,6 +741,7 @@ class ApplicationTrackingScreen extends StatelessWidget {
                     onChanged: (v) => refresh(() => reference = v.trim()),
                     decoration: const InputDecoration(
                       labelText: 'Referensi email atau portal',
+                      hintText: 'Contoh: nomor konfirmasi',
                     ),
                   ),
               ],
@@ -774,6 +775,15 @@ class ApplicationTrackingScreen extends StatelessWidget {
         await store.markApplicationReady(record.id);
       }
       if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              proof
+                  ? 'Status tersimpan · ${status.label}'
+                  : 'Draf disetujui. Lamaran belum dikirim.',
+            ),
+          ),
+        );
         Navigator.pushReplacementNamed(
           context,
           SkillBridgeRouteNames.applicationTracking,
@@ -872,7 +882,11 @@ class ApplicationTrackingScreen extends StatelessWidget {
                         const SizedBox(height: 5),
                         WorkflowBody(
                           store.connected
-                              ? 'Status tercatat · ${record.status.label}. SkillBridge tidak mengirim lamaran ke perusahaan.'
+                              ? switch (record.status) {
+                                  ApplicationStatus.draft => 'Periksa CV dan surat lamaran sebelum menyetujui draf.',
+                                  ApplicationStatus.readyToSubmit => 'Belum dikirim. Kirim sendiri melalui kanal resmi perusahaan, lalu catat bukti pengiriman di sini.',
+                                  _ => 'Status kamu catat sendiri berdasarkan kabar dari perusahaan.',
+                                }
                               : 'Status lokal · ${record.status == ApplicationStatus.readyToSubmit ? 'siap untuk ditinjau pengguna' : 'draft disimpan'} · belum dikirim ke perusahaan.',
                           size: 14,
                         ),
@@ -907,9 +921,15 @@ class ApplicationTrackingScreen extends StatelessWidget {
                           for (final next in _next(record.status))
                             OutlinedButton(
                               onPressed: () => _review(context, record, next),
-                              child: Text('Catat · ${next.label}'),
+                              child: Text(
+                                next == ApplicationStatus.submitted
+                                    ? 'Catat bukti pengiriman'
+                                    : 'Catat · ${next.label}',
+                              ),
                             ),
                         ],
+                        if (store.connected && record.history.isNotEmpty)
+                          const WorkflowEyebrow('Riwayat status'),
                         if (record.history.isNotEmpty)
                           for (final event in record.history)
                             Padding(

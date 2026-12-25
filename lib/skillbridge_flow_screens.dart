@@ -156,6 +156,8 @@ abstract final class SkillBridgeRoutes {
             : ConnectedHomeScreen(
                 profileService: ProfileService(authService.client),
                 goalService: CareerGoalService(authService.client),
+                skillsService: SkillsService(authService.client),
+                analysisService: SkillAnalysisService(authService.client),
               ),
       opportunities => OpportunitiesScreen(
         initialFilter: settings.arguments as String? ?? 'Semua',
@@ -308,7 +310,10 @@ class _Screen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tab = selectedTab;
-    final bottomControl = tab == null ? null : OrbitNav(selected: tab);
+    final bottomControl =
+        tab == null || MediaQuery.viewInsetsOf(context).bottom > 0
+        ? null
+        : OrbitNav(selected: tab);
     return Scaffold(
       backgroundColor: _Colors.paper,
       resizeToAvoidBottomInset: true,
@@ -430,11 +435,11 @@ class _PrimaryButton extends StatelessWidget {
   final bool dark;
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 52,
     width: double.infinity,
     child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 52),
         backgroundColor: dark ? _Colors.mint : _Colors.teal,
         foregroundColor: dark ? _Colors.ink : Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -442,8 +447,6 @@ class _PrimaryButton extends StatelessWidget {
       ),
       child: Text(
         label,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style: const TextStyle(
           fontFamily: 'SourceSans3',
@@ -566,7 +569,7 @@ class SplashScreen extends StatelessWidget {
                     const _ReadinessChart(dark: true),
                     const SizedBox(height: 20),
                     const _Body(
-                      'Dari keterampilan di kampus ke langkah pertama di dunia kerja.',
+                      'Temukan keterampilan yang perlu kamu latih, susun rencana belajar, lalu cari magang atau pekerjaan.',
                       color: Color(0xFFE1E6EF),
                       size: 15,
                     ),
@@ -613,7 +616,7 @@ class OnboardingScreen extends StatelessWidget {
         const _Hero('Peta untuk\nlangkah pertamamu.'),
         const SizedBox(height: 8),
         const _Body(
-          'Fokus untuk mahasiswa tingkat akhir dan lulusan baru. Profesional dan alih karier dapat memakai jalur lanjutan sesuai bukti dan tujuan karier.',
+          'Pilih pekerjaan yang kamu incar. Kiko, asisten AI-mu, membandingkan kebutuhan peran itu dengan pengalamanmu.',
         ),
         const SizedBox(height: 18),
         const _Surface(
@@ -631,17 +634,17 @@ class OnboardingScreen extends StatelessWidget {
         const _OnboardingStep(
           number: '01',
           title: 'Petakan keterampilan',
-          detail: 'Lihat kekuatanmu dari profil dan proyek.',
+          detail: 'Ceritakan satu proyek atau pengalamanmu.',
         ),
         const _OnboardingStep(
           number: '02',
           title: 'Bangun portofolio',
-          detail: 'Pilih misi yang sesuai target kariermu.',
+          detail: 'Latih yang masih kurang dan simpan hasilnya.',
         ),
         const _OnboardingStep(
           number: '03',
           title: 'Tinjau sebelum bertindak',
-          detail: 'Usulan agen selalu bisa kamu ubah.',
+          detail: 'Ubah, tolak, atau setujui usulan Kiko sebelum dijalankan.',
         ),
         const SizedBox(height: 12),
         Center(
@@ -743,6 +746,16 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _signIn() async {
+    if (_submitting) return;
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_email.text.trim()) ||
+        _password.text.isEmpty) {
+      setState(
+        () => _error = _password.text.isEmpty && _email.text.contains('@')
+            ? 'Isi kata sandimu.'
+            : 'Masukkan alamat email yang valid.',
+      );
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -769,12 +782,15 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = error;
     });
     if (error == null) {
-      _replace(
-        context,
-        widget.authService == null
-            ? SkillBridgeRoutes.profileSetup
-            : SkillBridgeRoutes.home,
-      );
+      if (widget.authService == null) {
+        _replace(context, SkillBridgeRoutes.profileSetup);
+      } else {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          SkillBridgeRoutes.home,
+          (_) => false,
+        );
+      }
     }
   }
 
@@ -851,6 +867,7 @@ class EmailVerificationScreen extends StatefulWidget {
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   final _auth = const LocalAuthRepository();
   String? _error;
+  bool _verifying = false;
   final _digits = List.generate(6, (i) => TextEditingController(text: ''));
   @override
   void initState() {
@@ -875,30 +892,51 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     header: 'Verifikasi email',
     back: () => _replace(context, SkillBridgeRoutes.signup),
     footer: _Footer(
-      label: 'Verifikasi & lanjut',
-      onPressed: () async {
-        final code = _digits.map((item) => item.text).join();
-        try {
-          if (widget.authService != null) {
-            if (widget.authService!.currentUser == null) {
-              await widget.authService!.verifyEmailCode(
-                email: widget.email ?? '',
-                code: code,
-              );
-            }
-          } else if (!_auth.verifyEmailCode(code)) {
-            setState(() => _error = 'Kode demo tidak cocok. Coba 482915.');
-            return;
-          }
-          if (context.mounted) {
-            _replace(context, SkillBridgeRoutes.profileSetup);
-          }
-        } catch (_) {
-          setState(
-            () => _error = 'Kode tidak valid atau sudah kedaluwarsa. Periksa email lalu coba lagi.',
-          );
-        }
-      },
+      label: _verifying ? 'Memverifikasi…' : 'Verifikasi & lanjut',
+      onPressed: _verifying
+          ? null
+          : () async {
+              final code = _digits.map((item) => item.text).join().trim();
+              if (widget.authService != null &&
+                  widget.authService!.currentUser == null &&
+                  !RegExp(r'^\d{8}$').hasMatch(code)) {
+                setState(
+                  () => _error = 'Masukkan 8 angka dari email. Jika memakai tautan, masuk setelah verifikasi.',
+                );
+                return;
+              }
+              setState(() {
+                _verifying = true;
+                _error = null;
+              });
+              try {
+                if (widget.authService != null) {
+                  if (widget.authService!.currentUser == null) {
+                    await widget.authService!.verifyEmailCode(
+                      email: widget.email ?? '',
+                      code: code,
+                    );
+                  }
+                } else if (!_auth.verifyEmailCode(code)) {
+                  setState(
+                    () => _error = 'Kode demo tidak cocok. Coba 482915.',
+                  );
+                  return;
+                }
+                if (context.mounted) {
+                  _replace(context, SkillBridgeRoutes.profileSetup);
+                }
+              } catch (_) {
+                if (!mounted) return;
+                setState(
+                  () => _error = 'Kode tidak valid atau sudah kedaluwarsa. Periksa email lalu coba lagi.',
+                );
+              } finally {
+                if (mounted) {
+                  setState(() => _verifying = false);
+                }
+              }
+            },
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -910,7 +948,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         _Body(
           widget.authService == null
               ? 'Masukkan enam digit kode untuk melanjutkan simulasi pendaftaran.'
-              : 'Buka tautan verifikasi atau masukkan kode dari email untuk ${widget.email ?? 'email Anda'}.',
+              : 'Buka tautan verifikasi atau masukkan kode 8 angka dari email yang dikirim ke ${widget.email ?? 'email Anda'}.',
         ),
         const SizedBox(height: 20),
         if (widget.authService == null)
@@ -936,7 +974,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         if (widget.authService != null)
           TextField(
             controller: _digits.first,
-            maxLength: 10,
+            maxLength: 8,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Kode verifikasi'),
           )
@@ -965,6 +1003,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 ),
               ],
             ],
+          ),
+        if (widget.authService != null)
+          TextButton(
+            onPressed: () => _replace(context, SkillBridgeRoutes.login),
+            child: const Text('Sudah membuka tautan? Masuk'),
           ),
         if (widget.authService != null)
           TextButton(
@@ -1026,8 +1069,61 @@ class CareerGoalSelectionScreen extends StatefulWidget {
 class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
   String _selected = 'Frontend Engineer';
   bool _saving = false;
+  bool _loadingGoal = false;
   String? _error;
+  String? _original;
+  static const _domains = {
+    'Frontend Engineer': 'Teknologi',
+    'Perancang pembelajaran': 'Pendidikan',
+    'Spesialis pemasaran digital': 'Bisnis',
+    'Desainer grafis': 'Desain',
+    'Edukator kesehatan': 'Kesehatan',
+  };
+  @override
+  void initState() {
+    super.initState();
+    if (widget.careerGoalService != null) {
+      _restoreGoal();
+    }
+  }
+
+  Future<void> _restoreGoal() async {
+    setState(() {
+      _loadingGoal = true;
+      _error = null;
+    });
+    try {
+      final service = widget.careerGoalService!;
+      final goals = await service.list();
+      final current = goals.where((g) => g['is_active'] == true).firstOrNull;
+      final profile = await ProfileService(service.client).getMine();
+      if (!mounted) return;
+      final domain = profile['privacy']?['domain'];
+      _original = current?['title'];
+      final matching = _domains.entries
+          .where((e) => e.value == domain)
+          .firstOrNull
+          ?.key;
+      final selection = _original ?? matching;
+      if (selection != null && _requirements.containsKey(selection)) {
+        _selected = selection;
+      }
+    } catch (e) {
+      if (mounted) {
+        _error = backendMessage(e);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loadingGoal = false);
+      }
+    }
+  }
+
   static const _roles = <(String, String)>[
+    (
+      'Frontend Engineer',
+      'Teknologi · antarmuka web, JavaScript dan integrasi API.',
+    ),
     (
       'Perancang pembelajaran',
       'Pendidikan · tujuan belajar, materi, aktivitas, dan asesmen.',
@@ -1038,6 +1134,12 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
     ),
   ];
   static const _requirements = <String, List<String>>{
+    'Desainer grafis': ['Tipografi', 'Komposisi visual', 'Identitas merek'],
+    'Edukator kesehatan': [
+      'Komunikasi kesehatan',
+      'Edukasi pasien',
+      'Evaluasi pemahaman',
+    ],
     'Frontend Engineer': [
       'HTML, CSS, JavaScript',
       'Antarmuka responsif',
@@ -1065,17 +1167,20 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
           : widget.careerGoalService != null
           ? 'Lanjut ke keterampilan'
           : 'Buka dasbor kesiapan',
-      onPressed: _saving ? null : _saveGoal,
+      onPressed: _saving || _loadingGoal ? null : _saveGoal,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_error != null) _InlineBackendError(_error!, onRetry: _saveGoal),
+        if (_loadingGoal) const LinearProgressIndicator(),
+        if (_error != null) _InlineBackendError(_error!, onRetry: _restoreGoal),
         const _Eyebrow('04 / Target peran'),
         const SizedBox(height: 8),
         const _Hero('Tinjau tujuan karier'),
         const SizedBox(height: 8),
-        const _Body('Ketuk kartu untuk mengganti bidang di profil.'),
+        const _Body(
+          'Pilih satu peran. Kebutuhannya menjadi acuan analisis dan rencana belajarmu.',
+        ),
         const SizedBox(height: 16),
         Semantics(
           button: true,
@@ -1102,11 +1207,7 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
                   ),
                   const SizedBox(height: 6),
                   _Body(
-                    'Contoh target untuk jalur ${_selected == 'Frontend Engineer'
-                        ? 'Teknologi'
-                        : _selected == 'Perancang pembelajaran'
-                        ? 'Pendidikan'
-                        : 'Bisnis'}. Rekomendasi dan tahapan peta karier mengikuti bidang yang kamu pilih.',
+                    'Yang akan dibandingkan · ${_requirements[_selected]!.join(" · ")}',
                     size: 14,
                   ),
                 ],
@@ -1115,7 +1216,13 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        for (final (role, details) in _roles)
+        for (final (role, details) in [
+          ..._roles,
+          if (widget.careerGoalService != null) ...[
+            ('Desainer grafis', 'Tipografi, tata letak, dan identitas merek.'),
+            ('Edukator kesehatan', 'Komunikasi, edukasi pasien, dan evaluasi.'),
+          ],
+        ].where((item) => item.$1 != _selected))
           Semantics(
             button: true,
             selected: _selected == role,
@@ -1131,7 +1238,7 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${role == 'Perancang pembelajaran' ? 'Pendidikan' : 'Bisnis'} · $role',
+                      '${_domains[role]} · $role',
                       style: const TextStyle(
                         fontFamily: 'SourceSans3',
                         fontSize: 14,
@@ -1155,20 +1262,21 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
             ),
           ),
         const SizedBox(height: 18),
-        const _Surface(
-          color: _Colors.cloud,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Eyebrow('Contoh peran dari berbagai bidang'),
-              SizedBox(height: 6),
-              _Body(
-                'Desain · Desainer grafis\nKesehatan · Edukator kesehatan\nLainnya · Peran sesuai bidangmu',
-                size: 14,
-              ),
-            ],
+        if (widget.careerGoalService == null)
+          const _Surface(
+            color: _Colors.cloud,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Eyebrow('Contoh bidang lain'),
+                SizedBox(height: 6),
+                _Body(
+                  'Kamu bisa meninjau kembali bidangmu di profil.',
+                  size: 14,
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     ),
   );
@@ -1183,10 +1291,12 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
       _error = null;
     });
     try {
-      await widget.careerGoalService!.saveActive(
-        _selected,
-        requiredSkills: _requirements[_selected] ?? const [],
-      );
+      if (_selected != _original) {
+        await widget.careerGoalService!.saveActive(
+          _selected,
+          requiredSkills: _requirements[_selected] ?? const [],
+        );
+      }
       if (!mounted) return;
       _replace(context, SkillBridgeRoutes.evidenceReview);
     } catch (_) {
@@ -1214,11 +1324,80 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
   bool _loading = false;
   String? _error;
   Map<String, dynamic>? _assessment;
+  CareerReadiness? _ready;
+  bool _analyzing = false;
+  Future<void> _prepare() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+      _ready = null;
+    });
+    try {
+      _ready = await widget.analysisService!.readiness();
+    } catch (e) {
+      _error = backendMessage(e);
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  String _assessmentLabel(Map item) {
+    final name = '${item['skill_name']}';
+    final saved = _ready?.skills
+        .where(
+          (s) =>
+              '${s['skill_name']}'.trim().toLowerCase() ==
+              name.trim().toLowerCase(),
+        )
+        .firstOrNull?['proficiency'];
+    final estimate = item['level'];
+    return [
+      name,
+      if (saved != null) 'Penilaianmu $saved/5',
+      estimate == null
+          ? 'Bukti belum cukup untuk dinilai'
+          : 'Estimasi AI $estimate/5',
+    ].join(' · ');
+  }
+
+  Widget _analysisAction() {
+    if (_loading) {
+      return _Footer(
+        label: _analyzing ? 'Menganalisis…' : 'Memeriksa profil…',
+        onPressed: null,
+      );
+    }
+    if (_assessment != null) {
+      return _Footer(
+        label: 'Lihat kesenjangan keterampilan',
+        onPressed: () => _replace(context, SkillBridgeRoutes.skillGap),
+      );
+    }
+    if (_ready == null) return _Footer(label: 'Coba lagi', onPressed: _prepare);
+    if (_ready!.goal == null || _ready!.skills.isEmpty) {
+      final goal = _ready!.goal == null;
+      return _Footer(
+        label: goal ? 'Pilih tujuan karier' : 'Tambah keterampilan',
+        onPressed: () => _replace(
+          context,
+          goal
+              ? SkillBridgeRoutes.careerGoal
+              : SkillBridgeRoutes.evidenceReview,
+        ),
+      );
+    }
+    return _Footer(
+      label: _error == null ? 'Mulai analisis dengan Kiko' : 'Coba lagi',
+      onPressed: _runAnalysis,
+    );
+  }
 
   @override
   void initState() {
     super.initState();
-    if (widget.analysisService != null) _runAnalysis();
+    if (widget.analysisService != null) _prepare();
   }
 
   Future<void> _runAnalysis() async {
@@ -1227,7 +1406,10 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
       _error = null;
     });
     try {
-      final result = await widget.analysisService!.create();
+      _analyzing = true;
+      final result = await widget.analysisService!.create(
+        careerGoalId: _ready?.goal?['id'],
+      );
       if (mounted) setState(() => _assessment = result);
     } catch (e) {
       if (mounted) {
@@ -1243,21 +1425,68 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
     header: 'Analisis keterampilan',
     back: () => _replace(context, SkillBridgeRoutes.home),
     selectedTab: 1,
-    footer: _Footer(
-      label: 'Lihat kesenjangan keterampilan',
-      onPressed: () => _push(context, SkillBridgeRoutes.skillGap),
-    ),
+    footer: widget.analysisService != null
+        ? _analysisAction()
+        : _Footer(
+            label: 'Lihat kesenjangan keterampilan',
+            onPressed: () => _push(context, SkillBridgeRoutes.skillGap),
+          ),
     padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.analysisService != null) ...[
-          if (_loading) const LinearProgressIndicator(),
-          if (_error case final error?)
-            _InlineBackendError(error, onRetry: _runAnalysis),
+          if (_loading) ...[
+            const LinearProgressIndicator(),
+            _Body(
+              _analyzing
+                  ? 'Kiko membandingkan catatanmu dengan kebutuhan pekerjaan…'
+                  : 'Memeriksa tujuan dan keterampilan…',
+            ),
+          ],
+          if (_error != null)
+            Semantics(
+              liveRegion: true,
+              child: _Body(_error!, color: _Colors.red),
+            ),
+          if (!_loading && _assessment == null && _ready != null) ...[
+            _Hero(
+              _ready!.goal?['title'] ?? 'Apa pekerjaan incaranmu?',
+              size: 26,
+            ),
+            if (_ready!.goal == null)
+              const _Body(
+                'Pilih tujuan untuk menentukan keterampilan yang perlu dibandingkan.',
+              )
+            else if (_ready!.skills.isEmpty)
+              const _Body(
+                'Tambahkan satu keterampilan atau pengalaman agar Kiko bisa menilai kebutuhan latihanmu.',
+              )
+            else ...[
+              _Body(
+                '${_ready!.skills.length} keterampilan tersimpan. Kiko akan membandingkan tingkat dan catatanmu dengan kebutuhan peran ini.',
+              ),
+              const SizedBox(height: 12),
+              _Surface(
+                color: _Colors.paleBlue,
+                child: _Body(
+                  _ready!.skills
+                      .take(8)
+                      .map((s) => s['skill_name'])
+                      .join(' · '),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const _Body(
+                'Saat kamu mulai, data ini dikirim ke layanan AI Groq. Isi file privat tidak disertakan. Hasilnya disimpan untuk ditinjau.',
+                size: 14,
+              ),
+            ],
+          ],
           if (!_loading)
             TextButton(
-              onPressed: () => _push(context, SkillBridgeRoutes.evidenceReview),
+              onPressed: () =>
+                  _replace(context, SkillBridgeRoutes.evidenceReview),
               child: const Text('Perbarui keterampilan dan bukti'),
             ),
           if (_assessment case final assessment?) ...[
@@ -1267,6 +1496,10 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const _Eyebrow('Analisis profil tersimpan'),
+                  const _Body(
+                    'AI menilai bukti yang tersedia. Penilaianmu di profil tetap sama.',
+                    size: 14,
+                  ),
                   const SizedBox(height: 6),
                   _Body(
                     '${assessment['summary'] ?? 'Ringkasan analisis tersedia.'}',
@@ -1275,7 +1508,7 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        '${item['skill_name']} · tingkat ${item['level'] ?? 'belum dinilai'}\n${item['feedback']}',
+                        '${_assessmentLabel(item)}\n${item['feedback']}',
                         style: const TextStyle(
                           fontFamily: 'SourceSans3',
                           color: _Colors.ink,
@@ -1405,18 +1638,23 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
       _error = null;
     });
     try {
-      final history = await widget.analysisService!.history();
-      if (history.isEmpty) {
-        final assessment = await widget.analysisService!.create();
-        _items = (assessment['items'] as List? ?? const [])
-            .cast<Map<String, dynamic>>();
-      } else {
-        _items = (history.first['skill_assessment_items'] as List? ?? const [])
-            .cast<Map<String, dynamic>>();
-      }
-    } catch (_) {
-      _error =
-          'Skill gap belum dapat dimuat. Coba lagi setelah koneksi tersedia.';
+      final service = widget.analysisService!;
+      final ready = await service.readiness();
+      final history = await service.history();
+      final assessment = history
+          .where((a) => a['career_goal_id'] == ready.goal?['id'])
+          .firstOrNull;
+      _items = (assessment?['skill_assessment_items'] as List? ?? [])
+          .cast<Map<String, dynamic>>()
+          .toList();
+      const order = ['missing', 'partial', 'unknown', 'supported'];
+      _items.sort(
+        (a, b) => order
+            .indexOf(a['coverage'])
+            .compareTo(order.indexOf(b['coverage'])),
+      );
+    } catch (e) {
+      _error = backendMessage(e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -1425,7 +1663,13 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
   @override
   Widget build(BuildContext context) => _Screen(
     header: 'Kesenjangan keterampilan',
-    back: () => _replace(context, SkillBridgeRoutes.home),
+    back: () {
+      if (widget.analysisService != null && Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        _replace(context, SkillBridgeRoutes.home);
+      }
+    },
     selectedTab: 1,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1437,8 +1681,21 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
           if (!_loading && _items.isEmpty && _error == null)
             TextButton(
               onPressed: () => _push(context, SkillBridgeRoutes.skillAnalysis),
-              child: const Text("Belum ada analisis. Mulai sekarang"),
+              child: const Text(
+                "Belum ada hasil untuk tujuan ini. Siapkan analisis",
+              ),
             ),
+          if (_items.isNotEmpty) ...[
+            const _Hero('Prioritas latihanmu', size: 26),
+            const _Body(
+              'Bagian yang perlu bukti muncul lebih dulu. Tambahkan contoh kerja atau latih lewat roadmap.',
+              size: 15,
+            ),
+            TextButton(
+              onPressed: () => _push(context, SkillBridgeRoutes.skillAnalysis),
+              child: const Text('Perbarui analisis'),
+            ),
+          ],
           for (final item in _items)
             _MatchRow(
               title: '${item['skill_name'] ?? 'Keterampilan'}',
@@ -1486,10 +1743,11 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
           ),
         ],
         const SizedBox(height: 12),
-        _PrimaryButton(
-          'Buka peta karier',
-          onPressed: () => _replace(context, SkillBridgeRoutes.roadmap),
-        ),
+        if (widget.analysisService == null || _items.isNotEmpty)
+          _PrimaryButton(
+            'Buka peta karier',
+            onPressed: () => _replace(context, SkillBridgeRoutes.roadmap),
+          ),
       ],
     ),
   );
@@ -1756,6 +2014,61 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   bool _loading = false;
   String? _error;
   List<Map<String, dynamic>> _roadmaps = const [];
+  CareerReadiness? _ready;
+  bool _generating = false;
+  String? _savingId;
+  String? _generationError;
+  Widget _connectedAction() {
+    final goal = _ready?.goal == null;
+    final missing = goal || _ready!.skills.isEmpty;
+    if (_loading || _generating) {
+      return _Footer(
+        label: _generating ? 'Kiko menyusun rencana…' : 'Memuat roadmap…',
+        onPressed: null,
+      );
+    }
+    if (_ready == null) return _Footer(label: 'Coba lagi', onPressed: _load);
+    if (missing) {
+      return _Footer(
+        label: goal ? 'Pilih tujuan karier' : 'Tambah keterampilan',
+        onPressed: () async {
+          await Navigator.pushNamed(
+            context,
+            goal
+                ? SkillBridgeRoutes.careerGoal
+                : SkillBridgeRoutes.evidenceReview,
+          );
+          if (mounted) await _load();
+        },
+      );
+    }
+    return _Footer(label: 'Susun roadmap bersama Kiko', onPressed: _generate);
+  }
+
+  Future<void> _generate() async {
+    if (_generating) return;
+    setState(() {
+      _generating = true;
+      _generationError = null;
+    });
+    try {
+      await widget.roadmapService!.requestGeneration(
+        'Buat usulan roadmap untuk tujuan aktif saya berdasarkan keterampilan dan asesmen terbaru. Urutkan menurut prioritas. Beri latihan dan kriteria keberhasilan yang bisa diuji untuk setiap langkah.',
+      );
+      if (!mounted) return;
+      await Navigator.pushNamed(context, SkillBridgeRoutes.careerBridge);
+      if (mounted) await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _generationError = backendMessage(e));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _generating = false);
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1769,6 +2082,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     });
     try {
       _roadmaps = await widget.roadmapService!.list();
+      _ready = await widget.roadmapService!.readiness();
     } catch (_) {
       _error = 'Roadmap belum dapat dimuat. Coba lagi.';
     } finally {
@@ -1776,13 +2090,58 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
     }
   }
 
-  Future<void> _completeMilestone(String id) async {
+  Future<void> _progress(String id, bool completed) async {
+    if (_savingId != null) return;
+    setState(() => _savingId = id);
     try {
-      await widget.roadmapService!.updateMilestone(id, 'completed');
-      await _load();
-    } catch (_) {
+      await widget.roadmapService!.updateMilestone(
+        id,
+        completed ? 'completed' : 'in_progress',
+      );
+      if (!mounted) return;
+      setState(() {
+        for (final r in _roadmaps) {
+          for (final m in r['roadmap_milestones'] as List) {
+            if (m['id'] == id) {
+              m['status'] = completed ? 'completed' : 'in_progress';
+            }
+          }
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            completed
+                ? 'Langkah selesai. Progres tersimpan.'
+                : 'Langkah dibuka kembali.',
+          ),
+          action: completed
+              ? SnackBarAction(
+                  label: 'Urungkan',
+                  onPressed: () {
+                    if (mounted) _progress(id, false);
+                  },
+                )
+              : null,
+        ),
+      );
+    } catch (e) {
       if (mounted) {
-        setState(() => _error = 'Progres belum tersimpan. Coba lagi.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(backendMessage(e)),
+            action: SnackBarAction(
+              label: 'Coba lagi',
+              onPressed: () {
+                if (mounted) _progress(id, completed);
+              },
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _savingId = null);
       }
     }
   }
@@ -1790,35 +2149,18 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   @override
   Widget build(BuildContext context) => _Screen(
     header: 'Peta karier',
-    back: () => _replace(context, SkillBridgeRoutes.skillGap),
+    back: widget.roadmapService == null
+        ? () => _replace(context, SkillBridgeRoutes.skillGap)
+        : () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              _replace(context, SkillBridgeRoutes.home);
+            }
+          },
     selectedTab: 1,
     footer: widget.roadmapService != null
-        ? _Footer(
-            label: _loading ? 'Menyiapkan…' : 'Susun roadmap bersama Kiko',
-            onPressed: _loading
-                ? null
-                : () async {
-                    setState(() {
-                      _loading = true;
-                      _error = null;
-                    });
-                    try {
-                      await widget.roadmapService!.requestGeneration(
-                        'Buat usulan roadmap dari tujuan, keterampilan dan hasil analisis terbaru saya.',
-                      );
-                      if (!context.mounted) return;
-                      await Navigator.pushNamed(
-                        context,
-                        SkillBridgeRoutes.careerBridge,
-                      );
-                      if (mounted) await _load();
-                    } catch (e) {
-                      if (mounted) setState(() => _error = backendMessage(e));
-                    } finally {
-                      if (mounted) setState(() => _loading = false);
-                    }
-                  },
-          )
+        ? _connectedAction()
         : _Footer(
             label: 'Buka detail misi',
             onPressed: () => _pushProduct(
@@ -1911,17 +2253,29 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               ),
             ]
           : [
-              const _Eyebrow('Roadmap karier tersimpan'),
+              _Eyebrow(
+                _roadmaps.isEmpty
+                    ? 'Rencana belajar'
+                    : 'Roadmap karier tersimpan',
+              ),
               const SizedBox(height: 8),
               const _Hero('Peta kariermu.'),
               if (_loading) const LinearProgressIndicator(),
               if (_error case final error?)
                 _InlineBackendError(error, onRetry: _load),
-              if (!_loading && _error == null && _roadmaps.isEmpty)
-                const _Surface(
+              if (_generationError != null)
+                _InlineBackendError(_generationError!, onRetry: _generate),
+              if (!_loading && _error == null)
+                _Surface(
                   color: _Colors.paleBlue,
                   child: _Body(
-                    'Belum ada roadmap. Minta CareerBridge menyusun langkah berdasarkan tujuan dan skill yang sudah disimpan.',
+                    _ready?.goal == null
+                        ? 'Pilih pekerjaan incaranmu agar Kiko bisa menyusun latihan yang relevan.'
+                        : _ready!.skills.isEmpty
+                        ? 'Tambahkan keterampilan agar latihan sesuai pengalamanmu.'
+                        : _generating
+                        ? 'Kiko menyiapkan prioritas dan target latihan. Tunggu sampai usulan siap ditinjau.'
+                        : 'Kiko menyusun latihan untuk ${_ready!.goal!['title']}. Tinjau usulannya sebelum menyimpan roadmap.',
                     size: 15,
                   ),
                 ),
@@ -1945,6 +2299,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                     ],
                   ),
                 ),
+                _RoadmapProgress(roadmap),
                 for (final milestone
                     in (roadmap['roadmap_milestones'] as List? ?? const [])
                         .cast<Map<String, dynamic>>())
@@ -1958,7 +2313,13 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _Eyebrow(
-                                '${milestone['status']}'.replaceAll('_', ' '),
+                                milestone['status'] == 'completed'
+                                    ? 'Selesai'
+                                    : milestone['status'] == 'blocked'
+                                    ? 'Terhambat'
+                                    : milestone['status'] == 'in_progress'
+                                    ? 'Sedang dilatih'
+                                    : 'Langkah ${milestone['sequence']}',
                               ),
                               const SizedBox(height: 4),
                               Text(
@@ -1976,25 +2337,74 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                             ],
                           ),
                         ),
-                        if (milestone['status'] != 'completed')
+                        if (_savingId == milestone['id'])
+                          const CircularProgressIndicator()
+                        else
                           IconButton(
-                            tooltip: 'Tandai selesai',
-                            onPressed: () =>
-                                _completeMilestone('${milestone['id']}'),
-                            icon: const Icon(Icons.check_circle_outline),
+                            tooltip: milestone['status'] == 'completed'
+                                ? 'Buka kembali'
+                                : 'Tandai selesai',
+                            onPressed: _savingId != null
+                                ? null
+                                : () => _progress(
+                                    milestone['id'],
+                                    milestone['status'] != 'completed',
+                                  ),
+                            icon: Icon(
+                              milestone['status'] == 'completed'
+                                  ? Icons.check_circle
+                                  : Icons.check_circle_outline,
+                            ),
                           ),
                       ],
                     ),
                   ),
               ],
-              OutlinedButton(
-                onPressed: () =>
-                    _push(context, SkillBridgeRoutes.evidenceReview),
-                child: const Text('Tambahkan bukti latihan'),
-              ),
+              if (_roadmaps.isNotEmpty)
+                OutlinedButton(
+                  onPressed: () async {
+                    await Navigator.pushNamed(
+                      context,
+                      SkillBridgeRoutes.evidenceReview,
+                    );
+                    if (mounted) await _load();
+                  },
+                  child: const Text('Tambahkan bukti latihan'),
+                ),
             ],
     ),
   );
+}
+
+class _RoadmapProgress extends StatelessWidget {
+  const _RoadmapProgress(this.roadmap);
+  final Map<String, dynamic> roadmap;
+  @override
+  Widget build(BuildContext context) {
+    final steps = (roadmap['roadmap_milestones'] as List? ?? [])
+        .whereType<Map>();
+    if (steps.isEmpty) return const _Body('Belum ada langkah latihan.');
+    final finished = steps.where((m) => m['status'] == 'completed').length;
+    final next = steps.where((m) => m['status'] != 'completed').firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Eyebrow('$finished dari ${steps.length} selesai'),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(value: finished / steps.length),
+          const SizedBox(height: 8),
+          _Body(
+            next == null
+                ? 'Semua langkah selesai. Tambahkan bukti latihanmu.'
+                : 'Berikutnya · ${next['title']}\nKetuk tanda centang setelah target tercapai.',
+            size: 15,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RoadmapStage extends StatelessWidget {
@@ -2115,6 +2525,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
       final type = switch (widget.initialFilter) {
         'Magang' => OpportunityType.internship,
         'Penuh waktu' => OpportunityType.fullTime,
+        'Kontrak / proyek' => OpportunityType.contract,
         _ => null,
       };
       _results = await widget.store!.opportunities.search(
@@ -2139,11 +2550,6 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _Eyebrow('Peluang dipublikasikan'),
-        TextButton(
-          onPressed: () =>
-              _push(context, SkillBridgeRouteNames.opportunitySearch),
-          child: const Text('Filter dan peluang tersimpan'),
-        ),
         const SizedBox(height: 6),
         const _Hero('Peluang karier.', size: 32),
         const SizedBox(height: 8),
@@ -2152,10 +2558,22 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
           size: 15,
         ),
         const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            await Navigator.pushNamed(
+              context,
+              SkillBridgeRouteNames.opportunitySearch,
+            );
+            if (mounted) await _load();
+          },
+          icon: const Icon(Icons.search),
+          label: const Text('Cari, filter, dan lihat tersimpan'),
+        ),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           children: [
-            for (final filter in _filters)
+            for (final filter in const [..._filters, 'Kontrak / proyek'])
               ChoiceChip(
                 label: Text(filter),
                 selected: widget.initialFilter == filter,
@@ -2179,11 +2597,38 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
         if (_error case final error?)
           _InlineBackendError(error, onRetry: _load),
         if (!_loading && _error == null && _results.isEmpty)
-          const _Surface(
+          _Surface(
             color: _Colors.paleBlue,
-            child: _Body(
-              'Belum ada peluang yang diterbitkan. Tidak ada data lowongan contoh yang ditampilkan sebagai lowongan aktif.',
-              size: 15,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Body(
+                  widget.initialFilter == 'Semua'
+                      ? 'Belum ada peluang yang diterbitkan. Lengkapi keterampilan sambil menunggu.'
+                      : 'Belum ada hasil untuk jenis ini. Coba lihat semua peluang.',
+                  size: 15,
+                ),
+                if (widget.initialFilter != 'Semua')
+                  TextButton(
+                    onPressed: () =>
+                        _replace(context, SkillBridgeRoutes.opportunities),
+                    child: const Text('Hapus filter'),
+                  )
+                else
+                  Wrap(
+                    children: [
+                      TextButton(
+                        onPressed: _load,
+                        child: const Text('Muat ulang'),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            _push(context, SkillBridgeRoutes.evidenceReview),
+                        child: const Text('Lihat keterampilan'),
+                      ),
+                    ],
+                  ),
+              ],
             ),
           ),
         for (final opportunity in _results) ...[
@@ -2193,7 +2638,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _Eyebrow(
-                  '${opportunity.sourceLabel} · ${opportunity.location}',
+                  '${opportunity.typeLabel} · ${opportunity.location} · ${opportunity.sourceLabel}',
                 ),
                 const SizedBox(height: 5),
                 Text(
@@ -2219,11 +2664,16 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => _pushProduct(
-                          context,
-                          SkillBridgeRoutes.opportunityDetail,
-                          ProductRouteArgs(opportunityId: opportunity.id),
-                        ),
+                        onPressed: () async {
+                          await Navigator.pushNamed(
+                            context,
+                            SkillBridgeRoutes.opportunityDetail,
+                            arguments: ProductRouteArgs(
+                              opportunityId: opportunity.id,
+                            ),
+                          );
+                          if (mounted) await _load();
+                        },
                         child: const Text('Lihat detail'),
                       ),
                     ),
@@ -2276,12 +2726,6 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
             ),
           ),
         ],
-        OutlinedButton.icon(
-          onPressed: () =>
-              _push(context, SkillBridgeRouteNames.opportunitySearch),
-          icon: const Icon(Icons.search),
-          label: const Text('Cari & filter peluang'),
-        ),
       ],
     ),
   );

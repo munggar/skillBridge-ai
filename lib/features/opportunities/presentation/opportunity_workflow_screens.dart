@@ -126,14 +126,18 @@ class _OpportunitySearchScreenState extends State<OpportunitySearchScreen> {
               _type = OpportunityType.internship;
               _refresh();
             }),
-            _filterChip('Full-time', _type == OpportunityType.fullTime, () {
+            _filterChip('Penuh waktu', _type == OpportunityType.fullTime, () {
               _type = OpportunityType.fullTime;
               _refresh();
             }),
-            _filterChip('Kontrak', _type == OpportunityType.contract, () {
-              _type = OpportunityType.contract;
-              _refresh();
-            }),
+            _filterChip(
+              'Kontrak / proyek',
+              _type == OpportunityType.contract,
+              () {
+                _type = OpportunityType.contract;
+                _refresh();
+              },
+            ),
             _filterChip(
               _savedOnly ? 'Tersimpan ✓' : 'Tersimpan',
               _savedOnly,
@@ -205,13 +209,33 @@ class _OpportunitySearchScreenState extends State<OpportunitySearchScreen> {
             }
             final opportunities = snapshot.data ?? const <Opportunity>[];
             if (opportunities.isEmpty) {
-              return WorkflowEmptyState(
-                title: _savedOnly
-                    ? 'Belum ada peluang tersimpan'
-                    : 'Tidak ada hasil',
-                description: _savedOnly
-                    ? 'Simpan peluang dari hasil pencarian untuk melihatnya di sini.'
-                    : 'Ubah kata kunci, jenis, lokasi, atau kategori.',
+              return Column(
+                children: [
+                  WorkflowEmptyState(
+                    title: _savedOnly
+                        ? 'Belum ada peluang tersimpan'
+                        : 'Tidak ada hasil',
+                    description: _savedOnly
+                        ? 'Simpan peluang dari hasil pencarian untuk melihatnya di sini.'
+                        : 'Ubah kata kunci, jenis, lokasi, atau kategori.',
+                  ),
+                  if (_type != null ||
+                      _savedOnly ||
+                      _searchController.text.isNotEmpty ||
+                      _location != null ||
+                      _category != null)
+                    TextButton(
+                      onPressed: () {
+                        _searchController.clear();
+                        _type = null;
+                        _location = null;
+                        _category = null;
+                        _savedOnly = false;
+                        _refresh();
+                      },
+                      child: const Text('Hapus filter dan pencarian'),
+                    ),
+                ],
               );
             }
             return Column(
@@ -517,7 +541,9 @@ class _OpportunityDetailScreenState extends State<OpportunityDetailScreen> {
                   WorkflowBody(opportunity.description, size: 15),
                   const SizedBox(height: 6),
                   WorkflowBody(
-                    'Sumber dicek ${_date(opportunity.checkedAt)}. Status dan syarat perlu diverifikasi ulang di sumber resmi.',
+                    widget.store.connected
+                        ? 'Diterbitkan ${_date(opportunity.checkedAt)}. Cek syarat dan cara melamar di sumber resmi.'
+                        : 'Sumber dicek ${_date(opportunity.checkedAt)}. Status dan syarat perlu diverifikasi ulang di sumber resmi.',
                     size: 14,
                   ),
                 ],

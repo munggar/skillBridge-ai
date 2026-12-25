@@ -247,7 +247,7 @@ void main() {
       await tester.tap(find.text('Setujui & simpan draf'));
       await tester.pumpAndSettle();
       expect(find.text('Pelacakan lamaran.'), findsOneWidget);
-      expect(find.text('READY TO SUBMIT'), findsOneWidget);
+      expect(find.text('DISETUJUI · SIAP DIKIRIM'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

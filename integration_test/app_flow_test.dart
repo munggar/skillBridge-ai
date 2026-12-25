@@ -28,6 +28,13 @@ void main() {
       await tester.tap(find.text('Ngobrol dengan Kiko'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Ngobrol dengan Kiko.'), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextField),
+        'Bagaimana menyiapkan magang?',
+      );
+      await tester.tap(find.byTooltip('Kirim'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Siapkan CV dan proyek'), findsOneWidget);
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
 

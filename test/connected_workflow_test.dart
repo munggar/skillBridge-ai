@@ -99,16 +99,16 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.textContaining('RATE LIMITED'), findsOneWidget);
-    expect(find.textContaining('CONNECTED'), findsNothing);
+    expect(find.textContaining('BATAS PERMINTAAN'), findsOneWidget);
+    expect(find.textContaining('TERHUBUNG'), findsNothing);
     expect(find.text('Riwayat akun'), findsOneWidget);
   });
   test('Function failures are classified without server contents', () {
     for (final (status, code, label) in [
-      (401, 'unauthorized', 'Authentication required'),
-      (503, 'key_missing', 'API key not configured'),
-      (503, 'provider_unavailable', 'Provider unavailable'),
-      (500, 'unexpected', 'Request failed'),
+      (401, 'unauthorized', 'Sesi berakhir'),
+      (503, 'key_missing', 'AI belum dikonfigurasi'),
+      (503, 'provider_unavailable', 'Layanan AI tidak tersedia'),
+      (500, 'unexpected', 'Permintaan gagal'),
     ]) {
       final message = backendMessage(
         FunctionException(

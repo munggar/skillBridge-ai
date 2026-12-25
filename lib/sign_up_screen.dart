@@ -18,6 +18,11 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _auth = const LocalAuthRepository();
   String? _error;
+  bool _submitting = false;
+  bool _reveal = false;
+  TextEditingController? _invalid;
+  final _keys = List.generate(4, (_) => GlobalKey());
+  late final _fields = [_name, _email, _password, _confirm];
   final _name = TextEditingController(text: 'Nadia Putri');
   final _email = TextEditingController(text: 'nadia.putri@example.com');
   final _password = TextEditingController();
@@ -128,7 +133,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Simpan peta kariermu dan lanjutkan dari langkah terakhir.',
+                      'Gunakan email aktif untuk memverifikasi akun dan menyimpan progresmu.',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 16,
@@ -182,7 +187,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                     const SizedBox(height: 14),
-                    if (_error != null) ...[
+                    if (_error != null && _invalid == null) ...[
                       Text(
                         _error!,
                         style: const TextStyle(color: Color(0xFF9C3838)),
@@ -193,7 +198,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       onPressed: () =>
                           Navigator.of(context)
                               .pushNamed(SkillBridgeRouteNames.login),
-                      child: const Text('Sudah punya akun? Masuk'),
+                      child: const Text(
+                        'Sudah punya akun? Masuk',
+                        style: TextStyle(
+                          fontFamily: 'SourceSans3',
+                          color: Color(0xFF164ABA),
+                          fontSize: 16,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -207,41 +219,73 @@ class _SignUpScreenState extends State<SignUpScreen> {
             width: double.infinity,
             height: 52,
             child: FilledButton(
-              onPressed: () async {
-                final error = _auth.validateRegistration(
-                  name: _name.text,
-                  email: _email.text,
-                  password: _password.text,
-                  confirmation: _confirm.text,
-                );
-                setState(() => _error = error);
-                if (error == null) {
-                  try {
-                    if (widget.authService != null) {
-                      await widget.authService!.signUp(
+              onPressed: _submitting
+                  ? null
+                  : () async {
+                      final error = _auth.validateRegistration(
                         name: _name.text,
                         email: _email.text,
                         password: _password.text,
+                        confirmation: _confirm.text,
                       );
-                    }
-                    if (!context.mounted) return;
-                    Navigator.of(context).pushNamed(
-                      SkillBridgeRouteNames.emailVerification,
-                      arguments: _email.text.trim(),
-                    );
-                  } catch (_) {
-                    setState(
-                      () => _error = 'Pendaftaran tidak berhasil. Periksa koneksi atau email yang sudah terdaftar.',
-                    );
-                  }
-                }
-              },
+                      setState(() {
+                        _error = error;
+                        _invalid = error == null
+                            ? null
+                            : _name.text.trim().isEmpty
+                            ? _name
+                            : !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                                  .hasMatch(_email.text.trim())
+                            ? _email
+                            : _password.text.length < 8
+                            ? _password
+                            : _confirm;
+                        _submitting = error == null;
+                      });
+                      if (_invalid != null) {
+                        final key = _keys[_fields.indexOf(_invalid!)];
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted && key.currentContext != null) {
+                            Scrollable.ensureVisible(
+                              key.currentContext!,
+                              alignment: .35,
+                            );
+                          }
+                        });
+                      }
+
+                      if (error == null) {
+                        try {
+                          if (widget.authService != null) {
+                            await widget.authService!.signUp(
+                              name: _name.text,
+                              email: _email.text,
+                              password: _password.text,
+                            );
+                          }
+                          if (!context.mounted) return;
+                          Navigator.of(context).pushNamed(
+                            SkillBridgeRouteNames.emailVerification,
+                            arguments: _email.text.trim(),
+                          );
+                        } catch (_) {
+                          if (!mounted) return;
+                          setState(
+                            () => _error = 'Pendaftaran tidak berhasil. Periksa koneksi atau email yang sudah terdaftar.',
+                          );
+                        } finally {
+                          if (mounted) {
+                            setState(() => _submitting = false);
+                          }
+                        }
+                      }
+                    },
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF164ABA),
               ),
-              child: const Text(
-                'Daftar & lanjut',
-                style: TextStyle(fontFamily: 'SourceSans3', fontSize: 16),
+              child: Text(
+                _submitting ? 'Membuat akun…' : 'Daftar & lanjut',
+                style: const TextStyle(fontFamily: 'SourceSans3', fontSize: 16),
               ),
             ),
           ),
@@ -271,10 +315,45 @@ class _SignUpScreenState extends State<SignUpScreen> {
         const SizedBox(height: 6),
         TextField(
           controller: controller,
-          obscureText: obscureText,
+          key: _keys[_fields.indexOf(controller)],
+          enabled: !_submitting,
+          obscureText: obscureText && !_reveal,
+          enableSuggestions: !obscureText,
+          autocorrect: !obscureText,
+          textInputAction: controller == _confirm
+              ? TextInputAction.done
+              : TextInputAction.next,
+          onChanged: (_) {
+            if (_invalid == controller || _invalid == null && _error != null) {
+              setState(() {
+                _invalid = null;
+                _error = null;
+              });
+            }
+          },
           keyboardType: keyboardType,
           style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 16),
           decoration: InputDecoration(
+            errorText: _invalid == controller ? _error : null,
+            errorMaxLines: 3,
+            hintText: controller == _email
+                ? 'nama@kampus.ac.id'
+                : controller == _password
+                ? 'Minimal 8 karakter'
+                : controller == _confirm
+                ? 'Ulangi kata sandi'
+                : null,
+            suffixIcon: controller == _password
+                ? IconButton(
+                    tooltip: _reveal
+                        ? 'Sembunyikan kata sandi'
+                        : 'Lihat kata sandi',
+                    onPressed: () => setState(() => _reveal = !_reveal),
+                    icon: Icon(
+                      _reveal ? Icons.visibility_off : Icons.visibility,
+                    ),
+                  )
+                : null,
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(

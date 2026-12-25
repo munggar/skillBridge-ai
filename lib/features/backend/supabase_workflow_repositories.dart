@@ -151,7 +151,10 @@ class SupabaseOpportunityRepository implements OpportunityRepository {
     final deadline = DateTime.tryParse('${row['expires_at'] ?? ''}');
     final type = switch ('${row['employment_type']}'.toLowerCase()) {
       'internship' || 'intern' || 'magang' => OpportunityType.internship,
-      'contract' || 'kontrak' => OpportunityType.contract,
+      'contract' ||
+      'kontrak' ||
+      'project' ||
+      'proyek' => OpportunityType.contract,
       _ => OpportunityType.fullTime,
     };
     return Opportunity(
