@@ -225,13 +225,19 @@ class WorkflowBody extends StatelessWidget {
     super.key,
     this.size = 14,
     this.color = SbColors.muted,
+    this.maxLines,
+    this.overflow = TextOverflow.ellipsis,
   });
   final String text;
   final double size;
   final Color color;
+  final int? maxLines;
+  final TextOverflow overflow;
   @override
   Widget build(BuildContext context) => Text(
     text,
+    maxLines: maxLines,
+    overflow: maxLines == null ? null : overflow,
     style: TextStyle(
       fontFamily: 'SourceSans3',
       fontSize: size,
