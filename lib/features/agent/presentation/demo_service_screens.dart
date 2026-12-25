@@ -917,14 +917,14 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
     onBack: widget.notificationService == null
         ? () => Navigator.maybePop(context)
         : null,
-    selectedTab: 3,
+    selectedTab: 4,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WorkflowEyebrow(
           widget.notificationService == null
-              ? 'Pembaruan akun · simulasi'
-              : 'Pembaruan akun',
+              ? 'TIMELINE · DEMO'
+              : 'PEMBARUAN AKUN',
         ),
         const SizedBox(height: 8),
         const Text(
@@ -938,14 +938,18 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
         const SizedBox(height: 8),
         Text(
           widget.notificationService == null
-              ? 'Empat notifikasi contoh. Pilih untuk membuka konteksnya.'
+              ? 'Pembaruan contoh untuk akun ini.'
               : _hidden
-              ? 'Detail disembunyikan melalui Profil.'
-              : 'Ketuk pembaruan untuk melihat detailnya.',
+              ? 'Detail aktivitas disembunyikan.'
+              : 'Pilih pembaruan untuk melihat detail.',
           style: const TextStyle(color: SbColors.muted),
         ),
         if (widget.notificationService != null) ...[
-          if (_loading) const LinearProgressIndicator(),
+          if (_loading)
+            const WorkflowLoadingState(
+              message: 'Memuat pembaruan…',
+              compact: true,
+            ),
           if (_error != null)
             _Notice(
               _error!,
@@ -1026,49 +1030,109 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
 
 class EvidenceHistoryScreen extends StatelessWidget {
   const EvidenceHistoryScreen({super.key});
+
   @override
   Widget build(BuildContext context) => WorkflowScaffold(
     title: 'Riwayat bukti',
     onBack: () => Navigator.pop(context),
-    selectedTab: 3,
+    selectedTab: 4,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const WorkflowEyebrow('Riwayat / bukti & keputusan'),
-        const SizedBox(height: 8),
-        const Text(
-          'Keputusan atas bukti.',
-          style: TextStyle(
-            fontFamily: 'PlusJakartaSans',
-            fontSize: 28,
-            color: SbColors.ink,
+        const WorkflowEyebrow('PORTOFOLIO'),
+        const SizedBox(height: 6),
+        const WorkflowHero('Status bukti.', size: 29),
+        const SizedBox(height: 10),
+        WorkflowCard(
+          child: Column(
+            children: const [
+              _EvidenceStep(
+                icon: Icons.upload_file_rounded,
+                title: 'Pengiriman bukti',
+                subtitle: 'Contoh artefak profil tersedia.',
+                status: 'CONTOH',
+              ),
+              Divider(height: 22),
+              _EvidenceStep(
+                icon: Icons.fact_check_outlined,
+                title: 'Pemeriksaan',
+                subtitle: 'Belum ada pemeriksaan AI.',
+                status: 'MENUNGGU',
+              ),
+              Divider(height: 22),
+              _EvidenceStep(
+                icon: Icons.verified_outlined,
+                title: 'Persetujuan',
+                subtitle: 'Keputusan tetap di tanganmu.',
+                status: 'MANUAL',
+              ),
+            ],
           ),
         ),
-        const Text(
-          'Riwayat terbaru · waktu simulasi',
-          style: TextStyle(color: SbColors.muted),
+        const SizedBox(height: 10),
+        const WorkflowEmptyState(
+          title: 'Belum ada hasil verifikasi',
+          description: 'Hasil akan tampil setelah bukti diperiksa dan kamu menyetujuinya.',
+          icon: Icons.shield_outlined,
         ),
-        const SizedBox(height: 14),
-        const _Notice(
-          'PROSES PENILAIAN\n\n01  Pengiriman bukti\nContoh artefak profil tersedia.\n\n02  Pemeriksaan\nBelum ada pemeriksaan agent.\n\n03  Lampiran pendukung\nBelum ada penilaian.\n\n04  Persetujuan pengguna\nKeputusan tercatat hanya setelah kamu memilih.',
+        const SizedBox(height: 10),
+        WorkflowPrimaryButton(
+          label: 'Kelola bukti',
+          onPressed: () => Navigator.pushNamed(
+            context,
+            SkillBridgeRouteNames.evidenceReview,
+          ),
         ),
-        const SizedBox(height: 12),
-        const _Notice(
-          'HASIL PEMERIKSAAN AGEN\n\nBelum ada keputusan AI.\nTidak ada penilaian atau verifikasi otomatis yang berjalan.',
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: () =>
-              Navigator.pushNamed(context, SkillBridgeRouteNames.skillAnalysis),
-          child: const Text('Buka bukti di Skill Analysis'),
-        ),
-        OutlinedButton(
-          onPressed: () =>
-              Navigator.pushNamed(context, SkillBridgeRouteNames.activity),
-          child: const Text('Lihat aktivitas simulasi'),
+        TextButton(
+          onPressed: () => Navigator.pushNamed(
+            context,
+            SkillBridgeRouteNames.activity,
+          ),
+          child: const Text('Lihat aktivitas'),
         ),
       ],
     ),
+  );
+}
+
+class _EvidenceStep extends StatelessWidget {
+  const _EvidenceStep({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.status,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String status;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: SbColors.paleBlue,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Icon(icon, color: SbColors.indigo),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            WorkflowBody(subtitle, size: 12),
+          ],
+        ),
+      ),
+      const SizedBox(width: 8),
+      WorkflowStatus(status),
+    ],
   );
 }
 
