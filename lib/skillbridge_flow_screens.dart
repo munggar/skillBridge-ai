@@ -594,7 +594,7 @@ class SplashScreen extends StatelessWidget {
                     const _ReadinessChart(dark: true),
                     const SizedBox(height: 20),
                     const _Body(
-                      'Temukan keterampilan yang perlu kamu latih, susun rencana belajar, lalu cari magang atau pekerjaan.',
+                      'Tingkatkan skill, susun roadmap, dan temukan peluang karier.',
                       color: Color(0xFFE1E6EF),
                       size: 15,
                     ),
@@ -649,7 +649,7 @@ class OnboardingScreen extends StatelessWidget {
         const _Hero('Peta untuk\nlangkah pertamamu.'),
         const SizedBox(height: 8),
         const _Body(
-          'Pilih pekerjaan yang kamu incar. Kiko, asisten AI-mu, membandingkan kebutuhan peran itu dengan pengalamanmu.',
+          'Pilih target karier. Kiko bantu petakan skill dan pengalamanmu.',
         ),
         const SizedBox(height: 18),
         const _Surface(
@@ -1515,7 +1515,7 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
               )
             else ...[
               _Body(
-                '${_ready!.skills.length} keterampilan tersimpan. Kiko akan membandingkan tingkat dan catatanmu dengan kebutuhan peran ini.',
+                '${_ready!.skills.length} skill siap dibandingkan dengan kebutuhan peran.',
               ),
               const SizedBox(height: 12),
               _Surface(
@@ -1529,7 +1529,7 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
               ),
               const SizedBox(height: 12),
               const _Body(
-                'Saat kamu mulai, data ini dikirim ke layanan AI Groq. Isi file privat tidak disertakan. Hasilnya disimpan untuk ditinjau.',
+                'Analisis mengirim catatan skill ke layanan AI. File privat tidak ikut dikirim.',
                 size: 14,
               ),
             ],
@@ -2965,8 +2965,8 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
         const SizedBox(height: 5),
         _Body(
           widget.initialFilter == 'Penuh waktu'
-              ? 'Belum ada lowongan Penuh waktu dalam data demo. Kecocokan keterampilan tidak dihitung dan belum ada rekomendasi untuk kategori ini.'
-              : 'Bukti Nadia simulasi · sumber lowongan Jadi-In.',
+              ? 'Belum ada listing untuk filter ini.'
+              : 'Data contoh · bukan lowongan aktif.',
           size: 15,
         ),
         const SizedBox(height: 10),
@@ -3055,7 +3055,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
           ),
           const SizedBox(height: 8),
           const _Body(
-            'Belum ada lowongan Penuh waktu yang dapat dibandingkan. Perluas ke Magang atau Semua untuk melihat alasan kecocokan tiap kriteria.',
+            'Coba pilih Magang atau Semua untuk melihat peluang contoh.',
             size: 14,
           ),
         ] else ...[
@@ -3080,7 +3080,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
                 ),
                 SizedBox(height: 3),
                 _Body(
-                  'Remote · Junior/Middle · Magang · Batas 31 Des 2026\nSnapshot Figma · cek ulang status di sumber resmi sebelum melamar',
+                  'Remote · Magang · Batas 31 Des 2026\nSnapshot contoh · verifikasi ke sumber resmi.',
                   color: Color(0xFFE1E6EF),
                   size: 14,
                 ),
