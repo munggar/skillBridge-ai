@@ -5,18 +5,18 @@ import 'design_tokens.dart';
 import 'orbit_navigation.dart';
 
 abstract final class SbColors {
-  static const paper = Color(0xFFF5F8FE);
-  static const ink = Color(0xFF102349);
-  static const muted = Color(0xFF405576);
-  static const teal = Color(0xFF164ABA);
-  static const indigo = Color(0xFF123887);
-  static const mint = Color(0xFFA9C7FF);
-  static const paleMint = Color(0xFFE7F0FF);
-  static const paleBlue = Color(0xFFE7F0FF);
+  static const paper = Color(0xFFF6F8FC);
+  static const ink = Color(0xFF172A4D);
+  static const muted = Color(0xFF65758F);
+  static const teal = Color(0xFF2D5DD7);
+  static const indigo = Color(0xFF214BA8);
+  static const mint = Color(0xFFDDE9FF);
+  static const paleMint = Color(0xFFEEF4FF);
+  static const paleBlue = Color(0xFFEDF3FF);
   static const cloud = Color(0xFFFFFFFF);
-  static const line = Color(0xFFD1DEEF);
-  static const amber = Color(0xFF9A6710);
-  static const red = Color(0xFF9C3838);
+  static const line = Color(0xFFE1E8F2);
+  static const amber = Color(0xFF946019);
+  static const red = Color(0xFFB33C4B);
 }
 
 class WorkflowScaffold extends StatelessWidget {
@@ -56,12 +56,12 @@ class WorkflowScaffold extends StatelessWidget {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: SbSpacing.pagePadding(
               context,
-              top: 10,
-              bottom: SbSpacing.xl,
+              top: 14,
+              bottom: SbSpacing.xxxxl,
             ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: const BoxConstraints(maxWidth: 640),
                 child: child,
               ),
             ),
@@ -110,11 +110,13 @@ class WorkflowPrimaryButton extends StatelessWidget {
     child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 52),
+        minimumSize: const Size(0, 54),
         backgroundColor: background,
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        elevation: 1,
+        shadowColor: background.withValues(alpha: .18),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       child: Text(
         label,
@@ -157,7 +159,7 @@ class WorkflowHero extends StatelessWidget {
     style: TextStyle(
       fontFamily: 'PlusJakartaSans',
       fontSize: size,
-      height: 1.28,
+      height: 1.2,
       fontWeight: FontWeight.w700,
       color: SbColors.ink,
     ),
@@ -180,7 +182,7 @@ class WorkflowBody extends StatelessWidget {
     style: TextStyle(
       fontFamily: 'SourceSans3',
       fontSize: size,
-      height: 1.36,
+      height: 1.46,
       color: color,
     ),
   );
@@ -204,8 +206,15 @@ class WorkflowCard extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: color,
-      border: Border.all(color: borderColor),
-      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: borderColor.withValues(alpha: .72)),
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x09172A4D),
+          blurRadius: 22,
+          offset: Offset(0, 8),
+        ),
+      ],
     ),
     child: child,
   );
@@ -295,7 +304,7 @@ class WorkflowTextField extends StatelessWidget {
             vertical: 13,
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: SbColors.line),
           ),
           enabledBorder: OutlineInputBorder(
@@ -303,13 +312,118 @@ class WorkflowTextField extends StatelessWidget {
             borderSide: const BorderSide(color: SbColors.line),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: SbColors.teal, width: 1.5),
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: SbColors.teal, width: 1.6),
           ),
         ),
       ),
     ],
   );
+}
+
+/// Calm, non-blocking loading state used across data-driven screens.
+class WorkflowLoadingState extends StatelessWidget {
+  const WorkflowLoadingState({
+    super.key,
+    this.message = 'Menyiapkan tampilan…',
+    this.compact = false,
+  });
+
+  final String message;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final skeleton = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 13,
+          width: 124,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8EEF8),
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          height: 18,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8EEF8),
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        const SizedBox(height: 8),
+        FractionallySizedBox(
+          widthFactor: .68,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            height: 12,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F3F9),
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return Semantics(
+      liveRegion: true,
+      label: message,
+      child: compact
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: SbColors.teal,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: WorkflowBody(message, size: 14)),
+                ],
+              ),
+            )
+          : WorkflowCard(
+              color: Colors.white,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: SbColors.teal,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: WorkflowBody(
+                          message,
+                          color: SbColors.ink,
+                          size: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  skeleton,
+                  const SizedBox(height: 14),
+                  skeleton,
+                ],
+              ),
+            ),
+    );
+  }
 }
 
 class WorkflowEmptyState extends StatelessWidget {
