@@ -6,7 +6,7 @@ import 'skillbridge_route_names.dart';
 import 'features/authentication/data/local_auth_repository.dart';
 import 'features/backend/auth_service.dart';
 
-/// Local demo sign-up screen. Submission advances through the prototype only.
+/// Registration uses Supabase whenever an auth service is supplied.
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key, this.authService});
   final AuthService? authService;
@@ -268,10 +268,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             SkillBridgeRouteNames.emailVerification,
                             arguments: _email.text.trim(),
                           );
-                        } catch (_) {
+                        } catch (e) {
                           if (!mounted) return;
                           setState(
-                            () => _error = 'Pendaftaran tidak berhasil. Periksa koneksi atau email yang sudah terdaftar.',
+                            () => _error = AuthService.errorMessage(
+                              e,
+                              'Pendaftaran tidak berhasil. Periksa koneksi atau coba masuk jika sudah punya akun.',
+                            ),
                           );
                         } finally {
                           if (mounted) {

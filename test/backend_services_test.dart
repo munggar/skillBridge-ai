@@ -8,6 +8,75 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
   test(
+    'Only a publishable Supabase key and HTTPS service URL are accepted',
+    () {
+      for (final url in [
+        'http://example.org',
+        'https://',
+        'https://x@y.z',
+        'https://x.y?key=v',
+      ]) {
+        expect(
+          BackendConfig.validPublicConfig(url, 'sb_publishable_fixture'),
+          isFalse,
+        );
+      }
+      for (final key in [
+        'sb_secret_fixture',
+        'eyJ123.token.example',
+        '',
+        'anything',
+      ]) {
+        expect(
+          BackendConfig.validPublicConfig('https://example.org', key),
+          isFalse,
+        );
+      }
+      expect(
+        BackendConfig.validPublicConfig(
+          'https://example.supabase.co',
+          'sb_publishable_fixture',
+        ),
+        isTrue,
+      );
+    },
+  );
+  test('OTP and auth errors do not reveal server messages', () {
+    expect(AuthService.validOtp('01234567'), isTrue);
+    for (final value in ['123456', 'abcdefgh', '123456789', '']) {
+      expect(AuthService.validOtp(value), isFalse);
+    }
+    expect(
+      AuthService.errorMessage(
+        const AuthException('private', statusCode: '429'),
+        'fallback',
+      ),
+      contains('Terlalu banyak'),
+    );
+    expect(
+      AuthService.errorMessage(
+        const AuthException('private', code: 'otp_expired'),
+        'fallback',
+      ),
+      contains('tidak berlaku'),
+    );
+    expect(
+      AuthService.errorMessage(const AuthException('private'), 'fallback'),
+      'fallback',
+    );
+    expect(
+      backendMessage(
+        const FunctionException(
+          status: 409,
+          details: {
+            'error': {'code': 'goal_changed'},
+          },
+        ),
+      ),
+      contains('berubah'),
+    );
+  });
+  test(
     'missing Supabase compile-time values keep the explicit demo runtime',
     () {
       expect(BackendConfig.isConfigured, isFalse);

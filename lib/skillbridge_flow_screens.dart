@@ -774,7 +774,12 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } catch (exception) {
-      error = widget.authService == null ? exception.toString() : 'Login gagal. Periksa email, kata sandi, status verifikasi dan koneksi.';
+      error = widget.authService == null
+          ? exception.toString()
+          : AuthService.errorMessage(
+              exception,
+              'Login gagal. Periksa email, kata sandi, status verifikasi dan koneksi.',
+            );
     }
     if (!mounted) return;
     setState(() {
@@ -868,6 +873,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   final _auth = const LocalAuthRepository();
   String? _error;
   bool _verifying = false;
+  bool _resending = false;
   final _digits = List.generate(6, (i) => TextEditingController(text: ''));
   @override
   void initState() {
@@ -893,13 +899,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     back: () => _replace(context, SkillBridgeRoutes.signup),
     footer: _Footer(
       label: _verifying ? 'Memverifikasi…' : 'Verifikasi & lanjut',
-      onPressed: _verifying
+      onPressed: _verifying || _resending
           ? null
           : () async {
               final code = _digits.map((item) => item.text).join().trim();
               if (widget.authService != null &&
                   widget.authService!.currentUser == null &&
-                  !RegExp(r'^\d{8}$').hasMatch(code)) {
+                  !AuthService.validOtp(code)) {
                 setState(
                   () => _error = 'Masukkan 8 angka dari email. Jika memakai tautan, masuk setelah verifikasi.',
                 );
@@ -1011,27 +1017,38 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           ),
         if (widget.authService != null)
           TextButton(
-            onPressed: () async {
-              try {
-                await widget.authService!.resendVerification(
-                  widget.email ?? '',
-                );
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Kode verifikasi dikirim ulang.'),
-                    ),
-                  );
-                }
-              } catch (_) {
-                if (context.mounted) {
-                  setState(
-                    () => _error = 'Kode belum dapat dikirim ulang. Tunggu sebentar lalu coba lagi.',
-                  );
-                }
-              }
-            },
-            child: const Text('Kirim ulang kode'),
+            onPressed: _resending || _verifying
+                ? null
+                : () async {
+                    setState(() {
+                      _error = null;
+                      _resending = true;
+                    });
+                    try {
+                      await widget.authService!.resendVerification(
+                        widget.email ?? '',
+                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Kode verifikasi dikirim ulang.'),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        setState(
+                          () => _error = AuthService.errorMessage(
+                            e,
+                            'Kode belum dapat dikirim ulang. Tunggu sebentar lalu coba lagi.',
+                          ),
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _resending = false);
+                    }
+                  },
+            child: Text(_resending ? 'Mengirim…' : 'Kirim ulang kode'),
           ),
         if (_error != null) ...[
           const SizedBox(height: 8),

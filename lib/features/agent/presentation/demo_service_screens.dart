@@ -577,7 +577,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ? 'Mengirim…'
           : (widget.authService == null
                 ? 'Kirim kode demo'
-                : 'Kirim tautan pemulihan'),
+                : 'Kirim email pemulihan'),
       onPressed: _submitting
           ? null
           : () async {
@@ -593,11 +593,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 if (widget.authService != null) {
                   await widget.authService!.requestPasswordReset(_email.text);
                 }
-              } catch (_) {
+              } catch (e) {
                 if (mounted) {
                   setState(() {
                     _submitting = false;
-                    _error = 'Email pemulihan tidak dapat dikirim. Coba lagi.';
+                    _error = AuthService.errorMessage(
+                      e,
+                      'Email pemulihan tidak dapat dikirim. Coba lagi.',
+                    );
                   });
                 }
                 return;
@@ -686,6 +689,13 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
           ? null
           : () async {
               if (widget.authService != null) {
+                if (widget.authService!.currentUser == null &&
+                    !AuthService.validOtp(_code.text)) {
+                  setState(
+                    () => _error = 'Masukkan 8 angka dari email pemulihan.',
+                  );
+                  return;
+                }
                 if (_newPassword.text.length < 8) {
                   setState(
                     () => _error = 'Kata sandi minimal delapan karakter.',
@@ -710,10 +720,13 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
                   await widget.authService!.signOut();
                   if (!context.mounted) return;
                   return;
-                } catch (_) {
+                } catch (e) {
                   if (mounted) {
                     setState(
-                      () => _error = 'Kode pemulihan tidak valid atau kedaluwarsa. Coba kirim ulang.',
+                      () => _error = AuthService.errorMessage(
+                        e,
+                        'Kode pemulihan tidak valid atau kedaluwarsa. Coba kirim ulang.',
+                      ),
                     );
                   }
                 } finally {
@@ -771,7 +784,7 @@ class _RecoveryCodeScreenState extends State<RecoveryCodeScreen> {
         TextField(
           controller: _code,
           keyboardType: TextInputType.number,
-          maxLength: widget.authService == null ? 6 : 10,
+          maxLength: widget.authService == null ? 6 : 8,
           decoration: InputDecoration(
             labelText: widget.authService?.currentUser != null
                 ? 'Kode tidak diperlukan untuk tautan terverifikasi'

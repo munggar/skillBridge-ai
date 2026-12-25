@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-import { assertInput, Failure } from "./errors.ts";
+import { Failure } from "./errors.ts";
+import { readBody } from "./limits.ts";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -40,7 +41,6 @@ export function serve(
         JSON.stringify({
           function: name,
           request_id,
-          uid,
           tool,
           result,
           status,
@@ -51,7 +51,12 @@ export function serve(
     const send = (data: unknown, status: number) =>
       Response.json(data, {
         status,
-        headers: { ...cors, "x-request-id": request_id },
+        headers: {
+          ...cors,
+          "x-request-id": request_id,
+          "Cache-Control": "private, no-store",
+          ...(status === 429 ? { "Retry-After": "60" } : {}),
+        },
       });
     try {
       if (
@@ -65,13 +70,7 @@ export function serve(
       );
       if (error || !user) throw new Failure(401, "unauthorized");
       uid = user.id;
-      const body = req.method === "GET"
-        ? {}
-        : await req.json().catch(() => null);
-      assertInput(
-        body && typeof body === "object" && !Array.isArray(body) &&
-          JSON.stringify(body).length <= 32000,
-      );
+      const body = await readBody(req);
       if (ai) {
         const { data } = await db.admin.rpc("consume_ai_rate_limit", {
           p_user_id: uid,
@@ -90,12 +89,13 @@ export function serve(
           "invalid_analysis",
           "resume_required",
           "transition_conflict",
+          "goal_changed",
           "evidence_required",
         ].includes(code)
         ? new Failure(
           code === "not_found"
             ? 404
-            : code === "transition_conflict"
+            : code === "transition_conflict" || code === "goal_changed"
             ? 409
             : 422,
           code,

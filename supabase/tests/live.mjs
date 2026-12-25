@@ -64,11 +64,20 @@ async function account() {
   if (!link.id || link.email !== email) throw Error("signup");
   const a = { id: link.id, email, password };
   accounts.push(a);
+  const otp = process.argv.includes("--otp");
+  if (otp) check(/^\d{8}$/.test(link.email_otp), "8-digit signup OTP issued");
   const session = await api("/auth/v1/verify", null, {
     type: "signup",
-    token_hash: link.hashed_token,
+    ...(otp
+      ? { email, token: link.email_otp }
+      : { token_hash: link.hashed_token }),
   });
-  check(session.user?.id === a.id, "signup & verify (admin-generated link)");
+  check(
+    session.user?.id === a.id,
+    otp
+      ? "signup code accepted (admin generated)"
+      : "signup & verify (admin-generated link)",
+  );
   const login = await api("/auth/v1/token?grant_type=password", null, {
     email,
     password,
@@ -77,6 +86,7 @@ async function account() {
     refresh_token: login.refresh_token,
   });
   a.t = refreshed.access_token;
+  a.createdAt = session.user.created_at;
   check(refreshed.user?.id === a.id && !!a.t, "login & refresh");
   return a;
 }
@@ -99,12 +109,33 @@ const rest = (table, ...args) => api("/rest/v1/" + table, ...args);
 const fn = (name, t, b) => api("/functions/v1/" + name, t, b);
 try {
   const { t, id } = await account();
-  if (process.argv.includes("--rate")) await rateLimit(accounts[0]);
+  if (process.argv.includes("--otp")) {
+    const user = accounts[0];
+    const recovery = await api("/auth/v1/admin/generate_link", admin, {
+      type: "recovery",
+      email: user.email,
+    });
+    check(/^\d{8}$/.test(recovery.email_otp), "8-digit recovery OTP issued");
+    const verified = await api("/auth/v1/verify", null, {
+      type: "recovery",
+      email: user.email,
+      token: recovery.email_otp,
+    });
+    check(verified.user?.id === id, "recovery code accepted");
+    const password = "Temp!9" + randomUUID();
+    await api("/auth/v1/user", verified.access_token, { password }, "PUT");
+    const signed = await api("/auth/v1/token?grant_type=password", null, {
+      email: user.email,
+      password,
+    });
+    user.t = signed.access_token;
+    check(signed.user?.id === id, "login with reset password");
+  } else if (process.argv.includes("--rate")) await rateLimit(accounts[0]);
   else if (process.argv.includes("--flutter")) {
     job = (await rest("opportunities", admin, {
       source_reference: id,
       status: "published",
-      published_at: new Date().toISOString(),
+      published_at: accounts[0].createdAt,
       source_name: "DEMO-AUDIT",
       company: "DEMO",
       title: "DEMO Flutter " + run,
@@ -134,6 +165,38 @@ try {
     }
     if (r.status !== 0) {
       const details = r.stdout + "\n" + r.stderr;
+      console.error(
+        "Flutter process exit",
+        r.status,
+        r.error?.code ?? "",
+        r.signal ?? "",
+      );
+      for (
+        const hint of [
+          "Failed to load",
+          "Compilation failed",
+          "TimeoutException",
+          "timed out",
+          "Memory",
+          "Expected: true",
+          "Actual: false",
+          "SocketException",
+          "is not a subtype",
+          "No element",
+          "test failed",
+          "All tests passed",
+          "Bad state",
+          "Could not resolve",
+          "Failed to connect",
+          "Error when reading",
+          "isn't defined",
+          "waiting for another flutter command",
+        ]
+      ) {
+        if (details.toLowerCase().includes(hint.toLowerCase())) {
+          console.error("Diagnostic:", hint);
+        }
+      }
       for (
         const m of details.matchAll(
           /flutter_live_test\.dart:\d+|(?:Function|Postgrest|Auth|Timeout|Client)Exception|(?:status|statusCode): ?\d{3}|rate_limited|provider_unavailable|tool_invalid|invalid_response|model_unavailable/g,
@@ -174,6 +237,18 @@ try {
       "B cannot update A",
     );
     await rest("profiles?id=eq." + id, t, { headline: "Test" }, "PATCH");
+    await api(
+      "/functions/v1/career-agent",
+      t,
+      { intent: "roadmap", message: "Buat roadmap." },
+      "POST",
+      [400],
+    );
+    check(
+      !(await rest("ai_conversations", t)).length &&
+        !(await rest("ai_messages", t)).length,
+      "no dangling conversation for missing goal",
+    );
     const goal = await rest("rpc/set_active_goal", t, {
       p_title: "Frontend Engineer",
       p_skills: ["Flutter", "SQL"],
@@ -199,7 +274,7 @@ try {
     job = (await rest("opportunities", admin, {
       source_reference: id,
       status: "published",
-      published_at: new Date().toISOString(),
+      published_at: accounts[0].createdAt,
       source_name: "DEMO-AUDIT",
       company: "DEMO",
       title: "DEMO Flutter " + run,
@@ -207,7 +282,8 @@ try {
       requirements: [{ name: "Flutter" }],
     }))[0].id;
     check(
-      (await rest("opportunities?id=eq." + job, b.t)).length === 0,
+      (await rest("opportunities?id=eq." + job, t)).length === 1 &&
+        (await rest("opportunities?id=eq." + job, b.t)).length === 0,
       "private DEMO fixture",
     );
     await rest("saved_opportunities", t, { user_id: id, opportunity_id: job });
@@ -305,6 +381,7 @@ try {
     let action = roadmap.pending_actions[0];
     check(
       action?.tool_name === "generate_career_roadmap" &&
+        action.arguments.career_goal_id === goal.id &&
         !(await rest("roadmaps", t)).length,
       "pending has no side effect",
     );

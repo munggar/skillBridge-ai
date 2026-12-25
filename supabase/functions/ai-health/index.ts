@@ -1,7 +1,8 @@
 import { serve } from "../_shared/http.ts";
 import { chatCompletion } from "../_shared/ai.ts";
 import { Failure } from "../_shared/errors.ts";
-serve("ai-health", true, async () => {
+import { cacheProbe } from "../_shared/limits.ts";
+const check = cacheProbe(async () => {
   const { provider, model, payload } = await chatCompletion(
     [{
       role: "user",
@@ -17,3 +18,4 @@ serve("ai-health", true, async () => {
   } catch { /* invalid JSON */ }
   throw new Failure(502, "invalid_response");
 });
+serve("ai-health", true, check);

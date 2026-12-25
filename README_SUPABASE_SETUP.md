@@ -1,5 +1,7 @@
 # Menyiapkan Supabase SkillBridge AI
 
+Untuk deployment aktif dan batas rilis publik lihat [panduan rilis](docs/PUBLIC_RELEASE.md). Ikuti panduan tersebut untuk email dan OTP.
+
 ## Yang diperlukan
 
 - Flutter dan Dart sesuai `pubspec.yaml`.
@@ -72,7 +74,7 @@ Untuk Android/iOS, gunakan opsi `--dart-define-from-file=.env` yang sama. Publis
 
 ## Status proyek terhubung
 
-Proyek skillbridge-ai sudah menerima dua migrasi dan lima fungsi. Untuk menjalankan aplikasi yang ada, gunakan langkah 5 dengan berkas .env berisi URL dan publishable key saja. Tanpa definisi build, aplikasi membuka demo lokal. REQUIRE_BACKEND=true mencegah fallback jika konfigurasi tidak lengkap.
+Proyek skillbridge-ai sudah menerima empat migrasi dan lima fungsi. Untuk menjalankan aplikasi yang ada, gunakan langkah 5 dengan berkas .env berisi URL dan publishable key saja. Tanpa definisi build, mode debug membuka demo lokal. Secara default mode release mewajibkan backend. REQUIRE_BACKEND=true mencegah fallback jika konfigurasi tidak lengkap.
 
 Site URL yang diaudit adalah http://localhost:3000 dan panjang OTP email adalah delapan digit. Tautan pemulihan PKCE perlu dibuka di browser asal. Tambahkan origin HTTPS yang sebenarnya ke daftar redirect saat hosting ditentukan. Jangan menimpa konfigurasi remote dengan seluruh konfigurasi lokal untuk mengganti satu nilai.
 

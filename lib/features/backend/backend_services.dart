@@ -501,6 +501,10 @@ String backendMessage(Object error) {
     'model_unavailable' => 'Layanan AI tidak tersedia. Hubungi pengelola.',
     'provider_unavailable' => 'Layanan AI tidak tersedia. Coba lagi nanti.',
     'goal_required' => 'Pilih tujuan karier terlebih dahulu.',
+    'goal_changed' =>
+      'Tujuan karier berubah. Tolak usulan lama dan minta roadmap baru.',
+    'request_too_large' =>
+      'Isi terlalu panjang. Ringkas catatan lalu coba lagi.',
     'skills_required' => 'Tambahkan keterampilan sebelum analisis.',
     'expired' => 'Usulan kedaluwarsa. Minta usulan baru.',
     'transition_conflict' =>
