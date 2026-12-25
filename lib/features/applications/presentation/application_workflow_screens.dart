@@ -607,7 +607,7 @@ class _ApplicationApprovalScreenState extends State<ApplicationApprovalScreen> {
                     foreground: SbColors.amber,
                   ),
                   const SizedBox(height: 6),
-                  WorkflowBody(record.recommendation, size: 15),
+                  WorkflowBody(record.recommendation, size: 14, maxLines: 3),
                   const SizedBox(height: 3),
                   const WorkflowBody(
                     'Izin menjalankan pekerjaan? Bukan persetujuan untuk mengirim lamaran.',
@@ -856,7 +856,7 @@ class ApplicationTrackingScreen extends StatelessWidget {
                   : 'Arsip lokal · status berbasis tindakan pengguna',
             ),
             const SizedBox(height: 6),
-            const WorkflowHero('Pelacakan lamaran.', size: 30),
+            const WorkflowHero('Pelacakan lamaran', size: 27),
             const SizedBox(height: 8),
             for (final record in records) ...[
               FutureBuilder<Opportunity?>(
@@ -893,7 +893,7 @@ class ApplicationTrackingScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 7),
                         if (store.connected) ...[
-                          WorkflowBody(record.coverLetter, size: 15),
+                          WorkflowBody(record.coverLetter, size: 14, maxLines: 3),
                           WorkflowBody(
                             'CV · ${record.cvLabel ?? "Belum diunggah"}',
                             size: 14,
@@ -937,8 +937,9 @@ class ApplicationTrackingScreen extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 4),
                               child: WorkflowBody(
                                 '${_date(event.recordedAt)} · ${event.status.label}\n${event.note}${event.evidenceReference == null ? '' : '\nBukti: ${event.evidenceReference}'}',
-                                size: 14,
+                                size: 13,
                                 color: SbColors.ink,
+                                maxLines: 2,
                               ),
                             ),
                       ],
