@@ -269,7 +269,12 @@ class _WorkflowScrambleTextState extends State<WorkflowScrambleText>
     final output = StringBuffer();
     for (var i = 0; i < widget.text.length; i++) {
       final char = widget.text[i];
-      if (i < visible || !RegExp(r'[A-Za-z0-9]').hasMatch(char)) {
+      final code = char.codeUnitAt(0);
+      final isAlphaNumeric =
+          (code >= 48 && code <= 57) ||
+          (code >= 65 && code <= 90) ||
+          (code >= 97 && code <= 122);
+      if (i < visible || !isAlphaNumeric) {
         output.write(char);
       } else {
         output.write(_glyphs[(i * 11 + phase * 7) % _glyphs.length]);
