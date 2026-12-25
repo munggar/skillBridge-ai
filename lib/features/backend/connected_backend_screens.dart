@@ -94,8 +94,6 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
           ) > 0,
         );
     final profileReady = name.isNotEmpty;
-    final goalReady = goal != null;
-    final skillsReady = count > 0;
     final analysisReady = latest != null && !stale;
     final completedJourney = [
       profileReady,
