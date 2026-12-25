@@ -691,7 +691,11 @@ class _ConnectedProfileState extends State<ConnectedProfile> {
                     value: s.data!['privacy']?['hide_activity_details'] == true,
                     onChanged: _saving ? null : _privacy,
                   ),
-                  if (_saving) const LinearProgressIndicator(),
+                  if (_saving)
+                    const WorkflowLoadingState(
+                      message: 'Menyimpan pengaturan privasi…',
+                      compact: true,
+                    ),
                 ],
               ),
             );
