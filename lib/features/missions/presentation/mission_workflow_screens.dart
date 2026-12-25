@@ -562,7 +562,7 @@ class _ApprovalEditScreenState extends State<ApprovalEditScreen> {
   @override
   Widget build(BuildContext context) => WorkflowScaffold(
     title: 'Edit usulan',
-    selectedTab: widget.missionId == null ? 3 : 1,
+    selectedTab: widget.missionId == null ? 5 : 1,
     footer: WorkflowBottomAction(
       label: 'Simpan & tinjau ulang',
       onPressed: _save,
