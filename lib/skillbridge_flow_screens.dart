@@ -1972,7 +1972,7 @@ class HomeScreen extends StatelessWidget {
                   title: 'Tahap perjalanan',
                   subtitle: 'Progres contoh · 1 dari 4 tahap',
                   completed: 1,
-                  steps: const ['Profil', 'Skill', 'Analisis', 'Roadmap'],
+                  steps: ['Profil', 'Skill', 'Analisis', 'Roadmap'],
                   accent: Color(0xFFA9C7FF),
                 ),
                 SizedBox(height: 10),
