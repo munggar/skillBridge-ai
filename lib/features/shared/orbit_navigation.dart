@@ -20,110 +20,125 @@ class OrbitNav extends StatelessWidget {
     (4, 'Profil', 'profile', R.profilePrivacy),
   ];
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    elevation: 8,
-    shadowColor: const Color(0x10172A4D),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 5, 12, 7),
     child: SafeArea(
       top: false,
       child: Center(
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 72, maxWidth: 640),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Color(0xFFE5EBF5))),
-          ),
-          child: Row(
-            children: [
-              for (final (id, label, icon, route) in tabs)
-                Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      final active = selected == id;
-                      final color = active
-                          ? const Color(0xFF2457C5)
-                          : const Color(0xFF71809A);
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 70),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFEFFFF), Color(0xFFF7F9FC)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFDCE4EE)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x101D2A42),
+                  blurRadius: 22,
+                  offset: Offset(0, 7),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                for (final (id, label, icon, route) in tabs)
+                  Expanded(
+                    child: Builder(
+                      builder: (context) {
+                        final active = selected == id;
+                        final color = active
+                            ? const Color(0xFF3559B6)
+                            : const Color(0xFF8490A3);
 
-                      void open() {
-                        if (ModalRoute.of(context)?.settings.name == route) {
-                          return;
+                        void open() {
+                          if (ModalRoute.of(context)?.settings.name == route) {
+                            return;
+                          }
+                          if (route == R.careerBridge) {
+                            Navigator.pushNamed(context, route);
+                          } else {
+                            Navigator.pushReplacementNamed(context, route);
+                          }
                         }
-                        if (route == R.careerBridge) {
-                          Navigator.pushNamed(context, route);
-                        } else {
-                          Navigator.pushReplacementNamed(context, route);
-                        }
-                      }
 
-                      return Semantics(
-                        button: true,
-                        selected: active,
-                        label: label,
-                        onTap: open,
-                        excludeSemantics: true,
-                        child: InkWell(
+                        return Semantics(
+                          button: true,
+                          selected: active,
+                          label: label,
                           onTap: open,
-                          borderRadius: BorderRadius.circular(18),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? const Color(0xFFEDF3FF)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 180),
-                                  width: 36,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    color: active
-                                        ? Colors.white
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(11),
-                                  ),
-                                  child: Center(
-                                    child: SvgPicture.asset(
-                                      'assets/orbit/${active && id == 5 ? "kikoActive" : icon}.svg',
-                                      width: 20,
-                                      height: 20,
-                                      colorFilter: ColorFilter.mode(
-                                        color,
-                                        BlendMode.srcIn,
+                          excludeSemantics: true,
+                          child: InkWell(
+                            onTap: open,
+                            borderRadius: BorderRadius.circular(18),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? const Color(0xFFEAF0FC)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(17),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    width: 35,
+                                    height: 29,
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? Colors.white
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(11),
+                                    ),
+                                    child: Center(
+                                      child: SvgPicture.asset(
+                                        'assets/orbit/${active && id == 5 ? "kikoActive" : icon}.svg',
+                                        width: 19,
+                                        height: 19,
+                                        colorFilter: ColorFilter.mode(
+                                          color,
+                                          BlendMode.srcIn,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  label,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'SourceSans3',
-                                    fontSize: 12,
-                                    height: 16 / 12,
-                                    letterSpacing: 0,
-                                    fontWeight: active
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: color,
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    label,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: 'SourceSans3',
+                                      fontSize: 11,
+                                      height: 1.25,
+                                      fontWeight: active
+                                          ? FontWeight.w800
+                                          : FontWeight.w500,
+                                      color: color,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -145,77 +160,85 @@ class OrbitHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = OrbitScope.maybeOf(context);
-    return Container(
-      constraints: const BoxConstraints(minHeight: 56, maxWidth: 568),
-      padding: EdgeInsets.symmetric(
-        horizontal: SbSpacing.pageHorizontalOf(context),
-      ),
-      child: Row(
-        children: [
-          if (back != null) ...[
-            SizedBox.square(
-              dimension: 44,
-              child: IconButton(
-                tooltip: 'Kembali',
-                onPressed: back,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    side: const BorderSide(color: Color(0xffd1deef)),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                icon: SvgPicture.asset(
-                  'assets/orbit/back.svg',
-                  width: 24,
-                  height: 24,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xff102349),
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: SbSpacing.sm),
-          ],
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                height: 18 / 15,
-                color: Color(0xff102349),
-              ),
-            ),
+    return SafeArea(
+      bottom: false,
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 62, maxWidth: 680),
+          padding: EdgeInsets.symmetric(
+            horizontal: SbSpacing.pageHorizontalOf(context),
+            vertical: 4,
           ),
-          if (rank && session != null)
-            Tooltip(
-              message: 'Pangkat saya',
-              child: Semantics(
-                button: true,
-                label: 'Pangkat ${session.rank}',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => showRank(context, session),
-                  child: SizedBox(
-                    width: 68,
-                    height: 50,
-                    child: Center(
-                      child: SvgPicture.asset(
-                        'assets/orbit/${session.rankIndex == 0 ? "badge" : session.rank.toLowerCase()}.svg',
-                        width: 36,
-                        height: 36,
+          child: Row(
+            children: [
+              if (back != null) ...[
+                SizedBox.square(
+                  dimension: 40,
+                  child: IconButton(
+                    tooltip: 'Kembali',
+                    onPressed: back,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: .92),
+                      shape: RoundedRectangleBorder(
+                        side: const BorderSide(color: Color(0xFFDCE4EE)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: SvgPicture.asset(
+                      'assets/orbit/back.svg',
+                      width: 21,
+                      height: 21,
+                      colorFilter: const ColorFilter.mode(
+                        Color(0xFF253653),
+                        BlendMode.srcIn,
                       ),
                     ),
                   ),
                 ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                    color: Color(0xFF1D2A42),
+                  ),
+                ),
               ),
-            )
-          else if (brand)
-            SvgPicture.asset('assets/orbit/brand.svg', width: 33, height: 29),
-        ],
+              if (rank && session != null)
+                Tooltip(
+                  message: 'Pangkat saya',
+                  child: Semantics(
+                    button: true,
+                    label: 'Pangkat ${session.rank}',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => showRank(context, session),
+                      child: SizedBox(
+                        width: 54,
+                        height: 46,
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/orbit/${session.rankIndex == 0 ? "badge" : session.rank.toLowerCase()}.svg',
+                            width: 32,
+                            height: 32,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else if (brand)
+                SvgPicture.asset('assets/orbit/brand.svg', width: 31, height: 27),
+            ],
+          ),
+        ),
       ),
     );
   }
