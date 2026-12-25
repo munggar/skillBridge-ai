@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/features/shared/design_tokens.dart';
+import 'package:skillbridge_flutter/features/shared/design_tokens.dart';
 
 void main() {
   group('SbSpacing', () {
