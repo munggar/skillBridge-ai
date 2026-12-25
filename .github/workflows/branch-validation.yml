@@ -16,7 +16,7 @@ concurrency:
 jobs:
   flutter-quality:
     name: Flutter tests, analysis, and Web release build
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - name: Check out audit branch
@@ -50,11 +50,7 @@ jobs:
       - name: Build Web release with non-production public config
         id: web_build
         if: always()
-        run: |
-          flutter build web --release --no-pub \
-            --dart-define=SUPABASE_URL=https://ljiugudlxckokjokgsag.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_validation_placeholder \
-            --dart-define=REQUIRE_BACKEND=true
+        run: flutter build web --release --no-pub --dart-define=SUPABASE_URL=https://ljiugudlxckokjokgsag.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_validation_placeholder --dart-define=REQUIRE_BACKEND=true
 
       - name: Run repository Node utility tests
         id: node_tests
@@ -76,11 +72,15 @@ jobs:
           FLUTTER_SUITE_OUTCOME: ${{ steps.flutter_suite.outcome }}
           WEB_BUILD_OUTCOME: ${{ steps.web_build.outcome }}
           NODE_TESTS_OUTCOME: ${{ steps.node_tests.outcome }}
+        shell: pwsh
         run: |
-          failed=0
-          for outcome in "$FLUTTER_SUITE_OUTCOME" "$WEB_BUILD_OUTCOME" "$NODE_TESTS_OUTCOME"; do
-            if [ "$outcome" != "success" ]; then
-              failed=1
-            fi
-          done
-          exit "$failed"
+          $outcomes = @(
+            $env:FLUTTER_SUITE_OUTCOME,
+            $env:WEB_BUILD_OUTCOME,
+            $env:NODE_TESTS_OUTCOME
+          )
+          $failed = @($outcomes | Where-Object { $_ -ne 'success' })
+          if ($failed.Count -gt 0) {
+            Write-Error ("Validation failed: " + ($failed -join ', '))
+            exit 1
+          }
