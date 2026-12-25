@@ -117,29 +117,47 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
                     ? ('Mulai analisis', SkillBridgeRouteNames.skillAnalysis)
                     : ('Lihat skill gap', SkillBridgeRouteNames.skillGap);
 
-    Widget metric(IconData icon, String value, String label) => Expanded(
-      child: WorkflowCard(
-        padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
-        color: const Color(0xFFFCFDFE),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: SbColors.paleBlue,
-                borderRadius: BorderRadius.circular(11),
+    Widget metric(IconData icon, int value, String label, Color tint) =>
+        WorkflowCard(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          color: const Color(0xFFFCFDFE),
+          child: Row(
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: .11),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: tint, size: 21),
               ),
-              child: Icon(icon, color: SbColors.indigo, size: 18),
-            ),
-            const SizedBox(height: 9),
-            WorkflowHero(value, size: 23),
-            WorkflowBody(label, size: 11),
-          ],
-        ),
-      ),
-    );
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WorkflowNumberTicker(
+                      value: value,
+                      style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800,
+                        color: SbColors.ink,
+                      ),
+                    ),
+                    WorkflowBody(label, size: 12),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.swipe_rounded,
+                size: 18,
+                color: Color(0xFFA3ADBB),
+              ),
+            ],
+          ),
+        );
 
     final actions = <(String, IconData, String)>[
       ('Keterampilan & bukti', Icons.folder_open_outlined, SkillBridgeRouteNames.evidenceReview),
@@ -159,7 +177,16 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
         children: [
           const WorkflowEyebrow('BERANDA'),
           const SizedBox(height: 5),
-          WorkflowHero(name.isEmpty ? 'Selamat datang!' : 'Halo, $name.', size: 27),
+          WorkflowScrambleText(
+            name.isEmpty ? 'Selamat datang!' : 'Halo, $name.',
+            style: const TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 27,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
+              color: SbColors.ink,
+            ),
+          ),
           const SizedBox(height: 14),
           if (_loading && _profile == null)
             const WorkflowLoadingState(message: 'Menyiapkan beranda…'),
@@ -234,13 +261,27 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
           const SizedBox(height: 15),
           const WorkflowEyebrow('RINGKASAN'),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              metric(Icons.psychology_alt_outlined, '$count', 'Skill'),
-              const SizedBox(width: 8),
-              metric(Icons.track_changes_outlined, goal == null ? '0' : '1', 'Tujuan'),
-              const SizedBox(width: 8),
-              metric(Icons.insights_outlined, '${_assessments.length}', 'Analisis'),
+          WorkflowStackingCards(
+            height: 126,
+            cards: [
+              metric(
+                Icons.psychology_alt_outlined,
+                count,
+                'Skill tersimpan',
+                SbColors.indigo,
+              ),
+              metric(
+                Icons.track_changes_outlined,
+                goal == null ? 0 : 1,
+                'Tujuan karier',
+                const Color(0xFF3C8A77),
+              ),
+              metric(
+                Icons.insights_outlined,
+                _assessments.length,
+                'Analisis selesai',
+                const Color(0xFF9C7845),
+              ),
             ],
           ),
           const SizedBox(height: 17),
