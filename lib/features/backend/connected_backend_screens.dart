@@ -467,9 +467,19 @@ class _ConnectedEvidenceReviewScreenState
         const SizedBox(height: 6),
         const WorkflowHero('Apa yang sudah kamu kuasai?', size: 30),
         const WorkflowBody(
-          'Tambahkan satu keterampilan setiap kali. Pilih tingkat sesuai pengalamanmu.',
-          size: 15,
+          'Tambahkan skill dan bukti proyekmu.',
+          size: 14,
         ),
+        if (_loading && !_loaded)
+          const WorkflowLoadingState(
+            message: 'Memuat keterampilan…',
+            compact: true,
+          )
+        else if (_saving)
+          const WorkflowLoadingState(
+            message: 'Menyimpan keterampilan…',
+            compact: true,
+          ),
         const SizedBox(height: 12),
 
         if (_goal != null) ...[
