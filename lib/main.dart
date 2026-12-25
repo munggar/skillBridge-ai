@@ -73,10 +73,10 @@ class _SkillBridgeAppState extends State<SkillBridgeApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F8FE),
+        scaffoldBackgroundColor: const Color(0xFFF4F7FB),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF164ABA),
-          surface: const Color(0xFFF5F8FE),
+          seedColor: const Color(0xFF4168C8),
+          surface: const Color(0xFFF4F7FB),
         ),
         fontFamily: 'SourceSans3',
         visualDensity: VisualDensity.standard,
@@ -88,13 +88,13 @@ class _SkillBridgeAppState extends State<SkillBridgeApp> {
           ),
           bodyMedium: TextStyle(
             fontFamily: 'SourceSans3',
-            fontSize: 16,
-            height: 1.4,
+            fontSize: 15,
+            height: 1.45,
           ),
           bodySmall: TextStyle(
             fontFamily: 'SourceSans3',
-            fontSize: 14,
-            height: 1.4,
+            fontSize: 13,
+            height: 1.45,
           ),
           labelLarge: TextStyle(
             fontFamily: 'SourceSans3',
@@ -111,6 +111,80 @@ class _SkillBridgeAppState extends State<SkillBridgeApp> {
             fontSize: 32,
             height: 1.2,
           ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFFFCFDFE),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFF4168C8), width: 1.5),
+          ),
+          hintStyle: const TextStyle(color: Color(0xFF8490A3)),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 52),
+            elevation: 0,
+            backgroundColor: const Color(0xFF4168C8),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(17),
+            ),
+            textStyle: const TextStyle(
+              fontFamily: 'SourceSans3',
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            foregroundColor: const Color(0xFF354F9F),
+            side: const BorderSide(color: Color(0xFFDCE4EE)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            textStyle: const TextStyle(
+              fontFamily: 'SourceSans3',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+        ),
+        progressIndicatorTheme: const ProgressIndicatorThemeData(
+          color: Color(0xFF4168C8),
+          linearTrackColor: Color(0xFFE4EAF1),
+          circularTrackColor: Color(0xFFE4EAF1),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF1D2A42),
+          contentTextStyle: const TextStyle(
+            fontFamily: 'SourceSans3',
+            fontSize: 14,
+            color: Colors.white,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFFE7ECF2),
+          thickness: 1,
+          space: 1,
         ),
       ),
       navigatorKey: _navigator,
