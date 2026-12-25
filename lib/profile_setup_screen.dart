@@ -26,14 +26,14 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
-  static const paper = Color(0xFFF5F8FE);
-  static const ink = Color(0xFF102349);
-  static const muted = Color(0xFF405576);
-  static const teal = Color(0xFF164ABA);
-  static const indigo = Color(0xFF123887);
-  static const paleIndigo = Color(0xFFE7F0FF);
-  static const paleGreen = Color(0xFFE7F0FF);
-  static const line = Color(0xFFD1DEEF);
+  static const paper = Color(0xFFF4F7FB);
+  static const ink = Color(0xFF1D2A42);
+  static const muted = Color(0xFF68768C);
+  static const teal = Color(0xFF4168C8);
+  static const indigo = Color(0xFF354F9F);
+  static const paleIndigo = Color(0xFFECF1FA);
+  static const paleGreen = Color(0xFFEDF5F1);
+  static const line = Color(0xFFE2E8F0);
 
   final _nameController = TextEditingController(text: 'Nadia Putri');
   final _institutionController = TextEditingController();
@@ -182,7 +182,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 padding: EdgeInsets.fromLTRB(margin, 16, margin, 24),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 520),
+                    constraints: const BoxConstraints(maxWidth: 640),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -197,14 +197,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Informasi kampus dan pengalaman kerja bersifat opsional.',
+                          'Isi seperlunya. Detail bisa diubah nanti.',
                           style: _body(16),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           widget.profileService == null
-                              ? 'Gulir untuk melengkapi bidang karier dan bukti awal.'
-                              : 'Isi nama dan pilih bidang. Kamu bisa mengubahnya nanti.',
+                              ? 'Lengkapi bidang dan bukti awal.'
+                              : 'Nama dan bidang karier.',
                           style: _body(14),
                         ),
                         const SizedBox(height: 16),
@@ -221,7 +221,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'Pilih latar belakang yang paling sesuai. Pengalaman kerja dapat ditambahkan sebagai konteks opsional.',
+                                'Pilih status yang paling sesuai.',
                                 style: _body(16),
                               ),
                               const SizedBox(height: 12),
@@ -280,7 +280,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'Sudah bekerja atau beralih bidang? Pilih konteks tambahan. Data kampus tidak wajib.',
+                                'Tambahkan konteks pengalaman bila relevan.',
                                 style: _body(16),
                               ),
                               const SizedBox(height: 12),
@@ -321,7 +321,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               Text(
                                 _domain == 'Lainnya'
                                     ? 'Isi bidang kariermu pada kolom manual di atas. Setelah bidang dikirim, keahlian relevan akan dipetakan otomatis dan dapat kamu tinjau.'
-                                    : 'Pilih satu bidang. Keahlian terkait akan dipetakan berdasarkan pilihanmu.',
+                                    : 'Pilih satu bidang utama.',
                                 style: _body(14),
                               ),
                             ],
@@ -334,7 +334,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'Keahlian mengikuti bidang karier yang kamu pilih. Tidak perlu memilih satu per satu.',
+                                'Keahlian disarankan otomatis dari bidangmu.',
                                 style: _body(16),
                               ),
                               const SizedBox(height: 10),
@@ -392,7 +392,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                '2 artefak contoh dipilih · belum diverifikasi. Tinjau sebelum lanjut.',
+                                '2 contoh artefak · belum diverifikasi.',
                                 style: _ui(16, color: muted),
                               ),
                               const SizedBox(height: 12),
