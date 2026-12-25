@@ -537,13 +537,14 @@ class _OpportunityDetailScreenState extends State<OpportunityDetailScreen> {
                     foreground: SbColors.amber,
                   ),
                   const SizedBox(height: 7),
-                  WorkflowBody(opportunity.description, size: 15),
+                  WorkflowBody(opportunity.description, size: 14, maxLines: 3),
                   const SizedBox(height: 6),
                   WorkflowBody(
                     widget.store.connected
                         ? 'Diterbitkan ${_date(opportunity.checkedAt)}. Cek syarat dan cara melamar di sumber resmi.'
                         : 'Sumber dicek ${_date(opportunity.checkedAt)}. Status dan syarat perlu diverifikasi ulang di sumber resmi.',
-                    size: 14,
+                    size: 13,
+                    maxLines: 2,
                   ),
                 ],
               ),
@@ -568,7 +569,6 @@ class _OpportunityDetailScreenState extends State<OpportunityDetailScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            _listSection('Deskripsi', [opportunity.description]),
             _listSection('Tanggung jawab', opportunity.responsibilities),
             _listSection('Keterampilan yang dibutuhkan', [
               for (final req in opportunity.requirements)
@@ -721,7 +721,7 @@ class SkillMatchingScreen extends StatelessWidget {
                       : 'Bukti contoh · Nadia Putri',
                 ),
                 const SizedBox(height: 6),
-                const WorkflowHero('Kecocokan skill.', size: 29),
+                const WorkflowHero('Kecocokan skill', size: 27),
                 const SizedBox(height: 5),
                 WorkflowBody(
                   '${opportunity.title}\n${opportunity.company} · ${opportunity.location} · batas ${opportunity.deadline == null ? 'tidak tercantum' : _date(opportunity.deadline!)}',
@@ -773,7 +773,7 @@ class SkillMatchingScreen extends StatelessWidget {
                       const WorkflowEyebrow('Data yang dibandingkan'),
                       const SizedBox(height: 5),
                       WorkflowBody(
-                        '${evidence.length} bukti dari profil. Tidak ada skill terverifikasi atau skor kompetensi yang dibuat.',
+                        '${evidence.length} bukti dari profil · belum diverifikasi.',
                         size: 14,
                       ),
                     ],
@@ -887,14 +887,15 @@ class _SkillCriterionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          WorkflowBody(criterion.explanation, size: 14),
+          WorkflowBody(criterion.explanation, size: 13, maxLines: 3),
           if (criterion.evidence.isNotEmpty) ...[
             const SizedBox(height: 7),
             for (final item in criterion.evidence)
               WorkflowBody(
                 'Bukti: ${item.artifactTitle} · ${item.dateLabel} — ${item.summary}',
-                size: 14,
+                size: 13,
                 color: SbColors.ink,
+                maxLines: 2,
               ),
           ],
         ],
