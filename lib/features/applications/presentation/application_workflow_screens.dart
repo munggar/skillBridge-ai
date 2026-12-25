@@ -337,8 +337,8 @@ class _ApplicationAssistantScreenState
                   const SizedBox(height: 5),
                   WorkflowBody(
                     _connected
-                        ? 'CV wajib, dokumen pendukung opsional. PDF, JPG, PNG atau WebP hingga 20 MB per file. Hanya akunmu yang bisa membukanya.'
-                        : 'Pemilih berkas belum terhubung. Nama berikut hanya placeholder dan tidak melampirkan file nyata.',
+                        ? 'CV wajib · PDF/JPG/PNG/WebP hingga 20 MB. Hanya kamu yang bisa membuka file.'
+                        : 'Label contoh saja · tidak ada file yang dilampirkan.',
                     size: 14,
                   ),
                   const SizedBox(height: 7),
@@ -402,8 +402,8 @@ class _ApplicationAssistantScreenState
                   const SizedBox(height: 5),
                   WorkflowBody(
                     _connected
-                        ? 'Draf tersimpan ke akunmu. Menyimpan draf tidak mengirim lamaran ke perusahaan.'
-                        : 'Persetujuan hanya menyimpan draf dan label lampiran di sesi lokal. Tidak ada email, formulir perusahaan, atau kontak yang dikirim.',
+                        ? 'Draf tersimpan di akun. Belum dikirim ke perusahaan.'
+                        : 'Draf demo disimpan lokal. Tidak ada email atau lamaran yang dikirim.',
                     size: 14,
                   ),
                 ],
@@ -622,12 +622,12 @@ class _ApplicationApprovalScreenState extends State<ApplicationApprovalScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const WorkflowBody(
-                    'Persetujuan ini hanya menyimpan salinan draf dan daftar lampiran ke pelacakan demo. Edit kembali ke pratinjau; Tolak membatalkan permintaan.',
+                    'Persetujuan menyimpan draf ke pelacakan. Edit untuk revisi atau Tolak untuk membatalkan.',
                     size: 15,
                   ),
                   const SizedBox(height: 7),
                   const WorkflowBody(
-                    'Penyimpanan bukan pengiriman. Tidak ada email, aplikasi, atau kontak ke perusahaan yang dikirim. Tindakan eksternal memerlukan izin terpisah.',
+                    'Simpan bukan kirim. Pengiriman tetap melalui kanal resmi perusahaan.',
                     size: 14,
                   ),
                   if (record.rejectionReason case final reason?) ...[
@@ -674,7 +674,7 @@ class _ApplicationApprovalScreenState extends State<ApplicationApprovalScreen> {
             if (widget.applicationId == null) ...[
               const SizedBox(height: 8),
               const WorkflowBody(
-                'Belum ada draf aplikasi. Persetujuan berikutnya hanya menandai contoh rekomendasi, bukan menyimpan atau mengirim formulir.',
+                'Demo persetujuan hanya mencatat keputusan, bukan menyimpan atau mengirim lamaran.',
                 size: 14,
               ),
             ],
@@ -885,7 +885,7 @@ class ApplicationTrackingScreen extends StatelessWidget {
                           store.connected
                               ? switch (record.status) {
                                   ApplicationStatus.draft => 'Periksa CV dan surat lamaran sebelum menyetujui draf.',
-                                  ApplicationStatus.readyToSubmit => 'Belum dikirim. Kirim sendiri melalui kanal resmi perusahaan, lalu catat bukti pengiriman di sini.',
+                                  ApplicationStatus.readyToSubmit => 'Belum dikirim · kirim melalui kanal resmi, lalu catat buktinya di sini.',
                                   _ => 'Status kamu catat sendiri berdasarkan kabar dari perusahaan.',
                                 }
                               : 'Status lokal · ${record.status == ApplicationStatus.readyToSubmit ? 'siap untuk ditinjau pengguna' : 'draft disimpan'} · belum dikirim ke perusahaan.',
