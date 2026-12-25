@@ -22,16 +22,19 @@ class OrbitNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white,
+    elevation: 8,
+    shadowColor: const Color(0x10172A4D),
     child: SafeArea(
       top: false,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 68, maxWidth: 600),
+      child: Center(
+        child: Container(
+        constraints: const BoxConstraints(minHeight: 72, maxWidth: 640),
         padding: const EdgeInsets.symmetric(
-          horizontal: SbSpacing.navInset,
-          vertical: SbSpacing.navInset,
+          horizontal: 10,
+          vertical: 8,
         ),
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xffd1deef))),
+          border: Border(top: BorderSide(color: Color(0xffe5ebf5))),
         ),
         child: Row(
           children: [
@@ -41,8 +44,8 @@ class OrbitNav extends StatelessWidget {
                   builder: (context) {
                     final active = selected == id;
                     final color = active
-                        ? const Color(0xff164aba)
-                        : const Color(0xff405576);
+                        ? const Color(0xff2457c5)
+                        : const Color(0xff71809a);
                     void open() {
                       if (ModalRoute.of(context)?.settings.name == route) {
                         return;
@@ -62,35 +65,51 @@ class OrbitNav extends StatelessWidget {
                       excludeSemantics: true,
                       child: InkWell(
                         onTap: open,
-                        borderRadius: BorderRadius.circular(13),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: SbSpacing.navItemVerticalInset,
+                        borderRadius: BorderRadius.circular(18),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOutCubic,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            color: active ? const Color(0xffedf3ff) : Colors.transparent,
+                            borderRadius: BorderRadius.circular(18),
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SvgPicture.asset(
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                width: 36,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  color: active ? Colors.white : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Center(
+                                  child: SvgPicture.asset(
                                 'assets/orbit/${active && id == 5 ? "kikoActive" : icon}.svg',
-                                width: 20,
-                                height: 20,
-                                colorFilter: ColorFilter.mode(
-                                  color,
-                                  BlendMode.srcIn,
+                                    width: 20,
+                                    height: 20,
+                                    colorFilter: ColorFilter.mode(
+                                      color,
+                                      BlendMode.srcIn,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: SbSpacing.xs),
+                              const SizedBox(height: 3),
                               Text(
                                 label,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: 'SourceSans3',
-                                  fontSize: 13,
-                                  height: 18 / 13,
+                                  fontSize: 12,
+                                  height: 16 / 12,
                                   letterSpacing: 0,
                                   fontWeight: active
                                       ? FontWeight.w700
-                                      : FontWeight.w600,
+                                      : FontWeight.w500,
                                   color: color,
                                 ),
                               ),
@@ -103,6 +122,7 @@ class OrbitNav extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       ),
     ),
@@ -160,9 +180,9 @@ class OrbitHeader extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
-                fontFamily: 'SourceSans3',
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
                 height: 18 / 15,
                 color: Color(0xff102349),
               ),
