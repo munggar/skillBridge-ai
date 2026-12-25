@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'initial_evidence_review_screen.dart';
 import 'sign_up_screen.dart';
 import 'features/backend/backend_services.dart';
+import 'features/shared/design_tokens.dart';
 
 /// Profile Setup (Figma 3:115), keeping the original content while allowing
 /// text to wrap and the form to grow with the user's accessibility settings.
@@ -163,7 +164,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final margin = MediaQuery.sizeOf(context).width < 360 ? 16.0 : 24.0;
+    final margin = SbSpacing.pageHorizontalOf(context);
     return Scaffold(
       backgroundColor: paper,
       resizeToAvoidBottomInset: true,
@@ -652,7 +653,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: 56,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(
+        horizontal: SbSpacing.pageHorizontalOf(context),
+      ),
       child: Row(
         children: [
           SizedBox(

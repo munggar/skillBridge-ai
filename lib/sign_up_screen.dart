@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'skillbridge_route_names.dart';
 import 'features/authentication/data/local_auth_repository.dart';
 import 'features/backend/auth_service.dart';
+import 'features/shared/design_tokens.dart';
 
 /// Registration uses Supabase whenever an auth service is supplied.
 class SignUpScreen extends StatefulWidget {
@@ -54,7 +55,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         SizedBox(
           height: 56,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.symmetric(
+              horizontal: SbSpacing.pageHorizontalOf(context),
+            ),
             child: Row(
               children: [
                 IconButton(
@@ -106,7 +109,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+            padding: SbSpacing.pagePadding(
+              context,
+              top: SbSpacing.lg,
+              bottom: SbSpacing.xxl,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),

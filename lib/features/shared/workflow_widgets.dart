@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use -- Flutter 3.50 deprecates the umbrella import during staged Material UI migration.
 import 'package:flutter/material.dart';
 
+import 'design_tokens.dart';
 import 'orbit_navigation.dart';
 
 abstract final class SbColors {
@@ -53,7 +54,11 @@ class WorkflowScaffold extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
+            padding: SbSpacing.pagePadding(
+              context,
+              top: 10,
+              bottom: SbSpacing.xl,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
@@ -80,7 +85,11 @@ class WorkflowBottomAction extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+    padding: SbSpacing.pagePadding(
+      context,
+      top: SbSpacing.sm,
+      bottom: SbSpacing.sm,
+    ),
     child: WorkflowPrimaryButton(label: label, onPressed: onPressed),
   );
 }
@@ -182,7 +191,7 @@ class WorkflowCard extends StatelessWidget {
     super.key,
     required this.child,
     this.color = Colors.white,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(SbSpacing.cardInset),
     this.borderColor = SbColors.line,
   });
   final Widget child;
@@ -214,7 +223,10 @@ class WorkflowStatus extends StatelessWidget {
   final Color foreground;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    padding: const EdgeInsets.symmetric(
+      horizontal: SbSpacing.statusHorizontalInset,
+      vertical: SbSpacing.statusVerticalInset,
+    ),
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(9),
@@ -259,7 +271,7 @@ class WorkflowTextField extends StatelessWidget {
           color: SbColors.ink,
         ),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: SbSpacing.fieldLabelGap),
       TextField(
         controller: controller,
         maxLines: maxLines,

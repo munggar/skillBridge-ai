@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../skillbridge_route_names.dart' as routes;
+import 'design_tokens.dart';
 import 'orbit_session.dart';
 
 typedef R = routes.SkillBridgeRouteNames;
@@ -25,7 +26,10 @@ class OrbitNav extends StatelessWidget {
       top: false,
       child: Container(
         constraints: const BoxConstraints(minHeight: 68, maxWidth: 600),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SbSpacing.navInset,
+          vertical: SbSpacing.navInset,
+        ),
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: Color(0xffd1deef))),
         ),
@@ -60,7 +64,9 @@ class OrbitNav extends StatelessWidget {
                         onTap: open,
                         borderRadius: BorderRadius.circular(13),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: SbSpacing.navItemVerticalInset,
+                          ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -73,7 +79,7 @@ class OrbitNav extends StatelessWidget {
                                   BlendMode.srcIn,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: SbSpacing.xs),
                               Text(
                                 label,
                                 textAlign: TextAlign.center,
@@ -119,7 +125,9 @@ class OrbitHeader extends StatelessWidget {
     final session = OrbitScope.maybeOf(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 56, maxWidth: 568),
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(
+        horizontal: SbSpacing.pageHorizontalOf(context),
+      ),
       child: Row(
         children: [
           if (back != null) ...[
@@ -146,7 +154,7 @@ class OrbitHeader extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: SbSpacing.sm),
           ],
           Expanded(
             child: Text(
@@ -197,7 +205,10 @@ Future<void> showRank(BuildContext context, OrbitSession session) async {
     barrierColor: const Color(0x80102349),
     builder: (dialog) => Dialog(
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: SbSpacing.pageHorizontalOf(dialog),
+        vertical: 28,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(18),

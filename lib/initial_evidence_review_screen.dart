@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'features/shared/orbit_navigation.dart';
+import 'features/shared/design_tokens.dart';
 
 import 'skillbridge_route_names.dart';
 
@@ -37,7 +38,11 @@ class _InitialEvidenceReviewScreenState
         ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+            padding: SbSpacing.pagePadding(
+              context,
+              top: SbSpacing.md,
+              bottom: SbSpacing.xxl,
+            ),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),

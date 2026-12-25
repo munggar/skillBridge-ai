@@ -1,5 +1,6 @@
 import 'features/shared/orbit_navigation.dart';
 import 'features/shared/orbit_session.dart';
+import 'features/shared/design_tokens.dart';
 import 'features/orbit_screens.dart';
 
 // ignore: deprecated_member_use -- Flutter 3.50 deprecates the umbrella import during staged Material UI migration.
@@ -297,7 +298,7 @@ class _Screen extends StatelessWidget {
     this.back,
     this.footer,
     this.selectedTab,
-    this.padding = const EdgeInsets.fromLTRB(24, 12, 24, 24),
+    this.padding,
   });
 
   final Widget child;
@@ -305,11 +306,18 @@ class _Screen extends StatelessWidget {
   final VoidCallback? back;
   final Widget? footer;
   final int? selectedTab;
-  final EdgeInsets padding;
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) {
     final tab = selectedTab;
+    final contentPadding =
+        padding ??
+        SbSpacing.pagePadding(
+          context,
+          top: SbSpacing.md,
+          bottom: SbSpacing.xxl,
+        );
     final bottomControl =
         tab == null || MediaQuery.viewInsetsOf(context).bottom > 0
         ? null
@@ -329,7 +337,7 @@ class _Screen extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: padding,
+              padding: contentPadding,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
@@ -469,7 +477,7 @@ class _Footer extends StatelessWidget {
   final bool dark;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.sm, bottom: SbSpacing.sm),
     child: _PrimaryButton(label, onPressed: onPressed, dark: dark),
   );
 }
@@ -544,7 +552,7 @@ class SplashScreen extends StatelessWidget {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+                padding: SbSpacing.pagePadding(context, top: SbSpacing.xxl, bottom: SbSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -580,7 +588,7 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            padding: SbSpacing.pagePadding(context, top: 0, bottom: SbSpacing.sm),
             child: _Footer(
               label: 'Mulai perjalanan',
               dark: true,
@@ -601,13 +609,13 @@ class OnboardingScreen extends StatelessWidget {
     header: 'Orientasi',
     back: () => _replace(context, SkillBridgeRoutes.splash),
     footer: Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 8),
+      padding: SbSpacing.pagePadding(context, top: SbSpacing.xs, bottom: SbSpacing.sm),
       child: _PrimaryButton(
         'Buat akun',
         onPressed: () => _push(context, SkillBridgeRoutes.signup),
       ),
     ),
-    padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: SbSpacing.lg),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1448,7 +1456,7 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
             label: 'Lihat kesenjangan keterampilan',
             onPressed: () => _push(context, SkillBridgeRoutes.skillGap),
           ),
-    padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1776,7 +1784,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => _Screen(
     header: 'SkillBridge AI',
     selectedTab: 0,
-    padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2750,7 +2758,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
   Widget _buildDemo(BuildContext context) => _Screen(
     header: 'Peluang',
     selectedTab: 2,
-    padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -3030,9 +3038,9 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
   Widget build(BuildContext context) => _Screen(
     header: 'Aktivitas AI',
     selectedTab: 3,
-    padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
     footer: Padding(
-      padding: const EdgeInsets.fromLTRB(24, 6, 24, 6),
+      padding: SbSpacing.pagePadding(context, top: 6, bottom: 6),
       child: Row(
         children: [
           Expanded(
@@ -3288,7 +3296,7 @@ class _ProfilePrivacyScreenState extends State<ProfilePrivacyScreen> {
   Widget build(BuildContext context) => _Screen(
     header: 'Profil & privasi',
     selectedTab: 4,
-    padding: const EdgeInsets.fromLTRB(24, 12, 24, 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
