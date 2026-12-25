@@ -548,7 +548,7 @@ class WorkflowJourneyProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = steps.length;
-    final done = completed.clamp(0, total);
+    final done = completed.clamp(0, total).toInt();
     return WorkflowCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -653,7 +653,7 @@ class WorkflowProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clamped = value.clamp(0.0, 1.0);
+    final clamped = value.clamp(0.0, 1.0).toDouble();
     return SizedBox(
       width: size,
       height: size,
