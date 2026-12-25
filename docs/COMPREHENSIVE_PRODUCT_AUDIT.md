@@ -110,7 +110,7 @@ Temuan tersebut merupakan pekerjaan konfigurasi rilis dan operasional, bukan per
 | `lib/features/shared/design_tokens.dart` | Token spacing dan helper gutter responsif. |
 | `lib/features/shared/workflow_widgets.dart` | Gutter scaffold/footer dan token untuk card, field, status. |
 | `lib/features/shared/orbit_navigation.dart` | Gutter header, gap navigasi, dan inset dialog. |
-| `lib/skillbridge_flow_screens.dart` | Gutter responsif untuk screen utama dan onboarding; menghilangkan padding horizontal ganda pada CTA Splash. |
+| `lib/skillbridge_flow_screens.dart` | Gutter responsif untuk screen utama dan onboarding; mempertahankan inset CTA Splash sesuai baseline visual. |
 | `lib/profile_setup_screen.dart` | Header dan konten memakai helper yang sama. |
 | `lib/sign_up_screen.dart` | Header dan form memakai gutter responsif. |
 | `lib/initial_evidence_review_screen.dart` | Gutter konten responsif. |
