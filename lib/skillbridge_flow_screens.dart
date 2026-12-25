@@ -13,6 +13,7 @@ import 'sign_up_screen.dart';
 import 'initial_evidence_review_screen.dart';
 import 'skillbridge_route_names.dart';
 import 'features/shared/product_workflow_store.dart';
+import 'features/shared/workflow_widgets.dart';
 import 'features/opportunities/presentation/opportunity_workflow_screens.dart';
 import 'features/applications/presentation/application_workflow_screens.dart';
 import 'features/missions/presentation/mission_workflow_screens.dart';
@@ -277,18 +278,18 @@ void _replace(BuildContext context, String route, {Object? arguments}) =>
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
 
 class _Colors {
-  static const paper = Color(0xFFF5F8FE);
-  static const ink = Color(0xFF102349);
-  static const muted = Color(0xFF405576);
-  static const teal = Color(0xFF164ABA);
-  static const indigo = Color(0xFF123887);
-  static const mint = Color(0xFFA9C7FF);
-  static const paleMint = Color(0xFFE7F0FF);
-  static const paleBlue = Color(0xFFE7F0FF);
+  static const paper = Color(0xFFF6F8FC);
+  static const ink = Color(0xFF172A4D);
+  static const muted = Color(0xFF65758F);
+  static const teal = Color(0xFF2D5DD7);
+  static const indigo = Color(0xFF214BA8);
+  static const mint = Color(0xFFDDE9FF);
+  static const paleMint = Color(0xFFEEF4FF);
+  static const paleBlue = Color(0xFFEDF3FF);
   static const cloud = Color(0xFFFFFFFF);
-  static const line = Color(0xFFD1DEEF);
-  static const gold = Color(0xFF9A6710);
-  static const red = Color(0xFF9C3838);
+  static const line = Color(0xFFE1E8F2);
+  static const gold = Color(0xFF946019);
+  static const red = Color(0xFFB33C4B);
 }
 
 class _Screen extends StatelessWidget {
@@ -383,7 +384,7 @@ class _Hero extends StatelessWidget {
     style: TextStyle(
       fontFamily: 'PlusJakartaSans',
       fontSize: size,
-      height: 36 / 28,
+      height: 1.2,
       fontWeight: FontWeight.w700,
       letterSpacing: 0,
       color: dark ? Colors.white : _Colors.ink,
@@ -402,7 +403,7 @@ class _Body extends StatelessWidget {
     style: TextStyle(
       fontFamily: 'SourceSans3',
       fontSize: size,
-      height: 1.4,
+      height: 1.46,
       color: color,
     ),
   );
@@ -426,7 +427,14 @@ class _Surface extends StatelessWidget {
       border: Border.all(
         color: color == Colors.white ? _Colors.line : Colors.transparent,
       ),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x09172A4D),
+          blurRadius: 20,
+          offset: Offset(0, 7),
+        ),
+      ],
     ),
     child: child,
   );
@@ -447,11 +455,12 @@ class _PrimaryButton extends StatelessWidget {
     child: FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 52),
+        minimumSize: const Size(0, 54),
         backgroundColor: dark ? _Colors.mint : _Colors.teal,
         foregroundColor: dark ? _Colors.ink : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       child: Text(
         label,
@@ -1716,7 +1725,7 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.analysisService != null) ...[
-          if (_loading) const LinearProgressIndicator(),
+          if (_loading) const WorkflowLoadingState(message: 'Memuat roadmap…'),
           if (_error case final error?)
             _InlineBackendError(error, onRetry: _loadGap),
           if (!_loading && _items.isEmpty && _error == null)
@@ -1796,32 +1805,42 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
   @override
   Widget build(BuildContext context) => _Screen(
     header: 'SkillBridge AI',
     selectedTab: 0,
-    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 24),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Eyebrow('Dasbor · Contoh Nadia Putri'),
+        const _Eyebrow('DASHBOARD · DATA CONTOH'),
         const SizedBox(height: 6),
-        const _Hero('Kariermu, selangkah\nlebih siap.', size: 32),
-        const SizedBox(height: 5),
-        const _Body('Target: Frontend Engineer', size: 15),
-        const SizedBox(height: 12),
+        const _Hero('Bangun karier,\nsatu langkah tiap hari.', size: 27),
+        const SizedBox(height: 4),
+        const _Body('Target karier · Frontend Engineer', size: 14),
+        const SizedBox(height: 14),
         InkWell(
+          borderRadius: BorderRadius.circular(22),
           onTap: () => openOrbit(context, OrbitPage.score),
           child: const _Surface(
             color: _Colors.ink,
+            padding: EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Eyebrow(
-                  'Peta sinyal kesiapan · Simulasi',
-                  color: _Colors.mint,
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Eyebrow(
+                        'Sinyal kesiapan',
+                        color: _Colors.mint,
+                      ),
+                    ),
+                    _DemoPill(),
+                  ],
                 ),
-                SizedBox(height: 4),
+                SizedBox(height: 8),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -1829,82 +1848,154 @@ class HomeScreen extends StatelessWidget {
                       '50',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
-                        fontSize: 30,
+                        fontSize: 42,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
-                    Text(
-                      ' / 100',
-                      style: TextStyle(
-                        fontFamily: 'SourceSans3',
-                        fontSize: 16,
-                        color: Colors.white,
+                    Padding(
+                      padding: EdgeInsets.only(left: 5, bottom: 4),
+                      child: Text(
+                        '/ 100',
+                        style: TextStyle(
+                          fontFamily: 'SourceSans3',
+                          fontSize: 15,
+                          color: Color(0xFFD7E2F6),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                _Body(
-                  'Cakupan 3 kriteria inti; bukan nilai kompetensi atau peluang diterima.',
-                  color: Color(0xFFE1E6EF),
-                  size: 14,
-                ),
-                SizedBox(height: 8),
+                SizedBox(height: 14),
                 _ReadinessChart(dark: true),
-                SizedBox(height: 4),
+                SizedBox(height: 8),
                 _ChartLabels(),
-                SizedBox(height: 5),
+                SizedBox(height: 10),
                 _Body(
-                  'Grafik ini menunjukkan perkembangan bukti yang telah ditinjau. Ringkasan kesiapan diperbarui setelah hasil pemeriksaan kamu setujui.',
-                  color: Color(0xFFE1E6EF),
-                  size: 14,
+                  'Ilustrasi progres bukti · bukan skor rekrutmen.',
+                  color: Color(0xFFD7E2F6),
+                  size: 12,
                 ),
               ],
             ),
           ),
         ),
-        TextButton(
-          onPressed: () => openOrbit(context, OrbitPage.score),
-          child: const Text('Lihat rincian penilaian'),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _Surface(
+                color: _Colors.paleBlue,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Icon(Icons.route_rounded, color: _Colors.indigo, size: 20),
+                    SizedBox(height: 8),
+                    _Hero('1/4', size: 23),
+                    _Body('Tahap selesai', size: 12),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _Surface(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Icon(Icons.folder_copy_outlined, color: _Colors.indigo, size: 20),
+                    SizedBox(height: 8),
+                    _Hero('2', size: 23),
+                    _Body('Proyek contoh', size: 12),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _Surface(
+                color: _Colors.paleBlue,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Icon(Icons.bolt_rounded, color: _Colors.indigo, size: 20),
+                    SizedBox(height: 8),
+                    _Hero('45m', size: 23),
+                    _Body('Fokus hari ini', size: 12),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: 12),
         InkWell(
-          onTap: () => openOrbit(context, OrbitPage.recommendation),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _push(context, SkillBridgeRoutes.careerBridge),
           child: _Surface(
             color: _Colors.paleBlue,
             child: Row(
               children: [
-                SvgPicture.asset('assets/orbit/avatar.svg', width: 70),
+                SvgPicture.asset('assets/orbit/avatar.svg', width: 58),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Eyebrow('Kiko · CareerBridge Agent'),
-                      SizedBox(height: 5),
-                      _Body(
-                        'Yuk, lihat kenapa latihan integrasi API jadi langkah berikutnya.',
-                      ),
+                      _Eyebrow('KIKO · SARAN HARI INI'),
+                      SizedBox(height: 4),
+                      _Hero('Latihan integrasi API', size: 17),
+                      _Body('Lanjutkan misi 45 menit.', size: 13),
                     ],
                   ),
                 ),
+                const Icon(Icons.arrow_forward_rounded, color: _Colors.indigo),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        OutlinedButton(
-          onPressed: () => openOrbit(context, OrbitPage.levels),
-          child: const Text('Level keterampilan'),
-        ),
-        OutlinedButton(
-          onPressed: () => _push(context, SkillBridgeRoutes.careerBridge),
-          child: const Text('Ngobrol dengan Kiko'),
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         _PrimaryButton(
-          'Lihat langkah berikutnya',
-          onPressed: () => _push(context, SkillBridgeRoutes.skillAnalysis),
+          'Lanjutkan roadmap',
+          onPressed: () => _push(context, SkillBridgeRoutes.roadmap),
+        ),
+        const SizedBox(height: 6),
+        OutlinedButton.icon(
+          onPressed: () => _push(context, SkillBridgeRoutes.careerBridge),
+          icon: const Icon(Icons.auto_awesome_rounded),
+          label: const Text('Tanya Kiko'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            foregroundColor: _Colors.indigo,
+            side: const BorderSide(color: _Colors.line),
+          ),
         ),
       ],
+    ),
+  );
+}
+
+class _DemoPill extends StatelessWidget {
+  const _DemoPill();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: const Color(0x22FFFFFF),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: const Color(0x33FFFFFF)),
+    ),
+    child: const Text(
+      'SIMULASI',
+      style: TextStyle(
+        fontFamily: 'SourceSans3',
+        color: Colors.white,
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        letterSpacing: .7,
+      ),
     ),
   );
 }
@@ -1916,7 +2007,7 @@ class _ChartLabels extends StatelessWidget {
     children: [
       Expanded(
         child: Text(
-          '02 Des · 33\nLanding Kampus',
+          '02 Des · 33\nAwal',
           style: TextStyle(
             fontFamily: 'SourceSans3',
             fontSize: 12,
@@ -1926,7 +2017,7 @@ class _ChartLabels extends StatelessWidget {
       ),
       Expanded(
         child: Text(
-          '08 Des · 50\n+ filter JavaScript',
+          '08 Des · 50\nKini',
           style: TextStyle(
             fontFamily: 'SourceSans3',
             fontSize: 12,
@@ -1936,7 +2027,7 @@ class _ChartLabels extends StatelessWidget {
       ),
       Expanded(
         child: Text(
-          'Target · 67\nJika API terbukti',
+          'Target · 67\nBerikutnya',
           style: TextStyle(
             fontFamily: 'SourceSans3',
             fontSize: 12,
@@ -2219,7 +2310,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               const _Hero('Peta kariermu.'),
               const SizedBox(height: 6),
               const _Body(
-                'Frontend Engineer · 1 dari 4 tahap contoh selesai',
+                'Frontend Engineer · 1 dari 4 tahap selesai',
                 size: 15,
               ),
               const SizedBox(height: 18),
@@ -2260,7 +2351,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                     _Eyebrow('Fokus · 45 menit'),
                     SizedBox(height: 6),
                     _Body(
-                      'Misi diprioritaskan berdasarkan target karier, kemampuan yang belum terbukti, dan bukti yang sedang ditinjau. Usulan agen dapat kamu ubah sebelum memulai.',
+                      'Fokus hari ini · 45 menit. Tinjau usulan sebelum memulai.',
                       size: 15,
                     ),
                   ],
@@ -2301,7 +2392,7 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               ),
               const SizedBox(height: 8),
               const _Hero('Peta kariermu.'),
-              if (_loading) const LinearProgressIndicator(),
+              if (_loading) const WorkflowLoadingState(message: 'Memuat roadmap…'),
               if (_error case final error?)
                 _InlineBackendError(error, onRetry: _load),
               if (_generationError != null)
@@ -2594,10 +2685,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
         const SizedBox(height: 6),
         const _Hero('Peluang karier.', size: 32),
         const SizedBox(height: 8),
-        const _Body(
-          'Diurutkan menurut tujuan karier dan keterampilan yang tersimpan.',
-          size: 15,
-        ),
+        const _Body('Rekomendasi berdasarkan tujuan dan skill.', size: 14),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () async {
@@ -2634,7 +2722,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        if (_loading) const Center(child: CircularProgressIndicator()),
+        if (_loading) const WorkflowLoadingState(message: 'Memuat peluang…'),
         if (_error case final error?)
           _InlineBackendError(error, onRetry: _load),
         if (!_loading && _error == null && _results.isEmpty)
@@ -2951,10 +3039,7 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
             child: const Text('Bandingkan kompetensi'),
           ),
           const SizedBox(height: 5),
-          const _Body(
-            'Perbandingan bukti bersifat kualitatif; ini bukan prediksi diterima.',
-            size: 14,
-          ),
+          const _Body('Perbandingan kualitatif · bukan prediksi diterima.', size: 12),
           const SizedBox(height: 9),
           const _Eyebrow('Sumber pada frame Figma · tercatat 12 Des 2026'),
           const SizedBox(height: 4),
@@ -3050,10 +3135,11 @@ class ActivityCenterScreen extends StatefulWidget {
 class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
   bool _paused = false;
   bool _empty = false;
+
   @override
   Widget build(BuildContext context) => _Screen(
-    header: 'Aktivitas AI',
-    selectedTab: 3,
+    header: 'Aktivitas',
+    selectedTab: 4,
     padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
     footer: Padding(
       padding: SbSpacing.pagePadding(context, top: 6, bottom: 6),
@@ -3061,7 +3147,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         children: [
           Expanded(
             child: _PrimaryButton(
-              'Persetujuan draf',
+              'Tinjau persetujuan',
               onPressed: () => _pushProduct(
                 context,
                 SkillBridgeRouteNames.applicationApproval,
@@ -3071,10 +3157,9 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
           ),
           const SizedBox(width: 8),
           OutlinedButton(
-            onPressed: () =>
-                _push(context, SkillBridgeRouteNames.evidenceHistory),
+            onPressed: () => _push(context, SkillBridgeRouteNames.evidenceHistory),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(94, 48),
+              minimumSize: const Size(92, 48),
               backgroundColor: _Colors.paleBlue,
               side: BorderSide.none,
               foregroundColor: _Colors.indigo,
@@ -3087,176 +3172,100 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: () => _push(context, SkillBridgeRoutes.notifications),
-            icon: const Icon(Icons.notifications_none),
-            label: const Text('Notifikasi'),
-          ),
+        Row(
+          children: [
+            const Expanded(child: _Eyebrow('TIMELINE · MODE DEMO')),
+            TextButton.icon(
+              onPressed: () => _push(context, SkillBridgeRoutes.notifications),
+              icon: const Icon(Icons.notifications_none_rounded, size: 18),
+              label: const Text('Notifikasi'),
+            ),
+          ],
         ),
-        if (OrbitScope.maybeOf(context) != null)
-          TextButton(
-            onPressed: () => openOrbit(context, OrbitPage.plan),
-            child: const Text('Rencana dan status agen'),
-          ),
-        const _Eyebrow('CareerBridge Agent · mock service lokal'),
-        const SizedBox(height: 6),
-        const _Hero('Jejak kerja agen.', size: 32),
-        const SizedBox(height: 4),
-        const _Body('Aktivitas demo lokal · tidak memakai model AI', size: 14),
-        const SizedBox(height: 7),
-        const _Surface(
-          color: _Colors.paleMint,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Eyebrow('Input & alasan agen'),
-              SizedBox(height: 5),
-              _Body(
-                'Balasan CareerBridge tersedia lewat mock service lokal. Riwayat di bawah adalah fixture audit, bukan hasil percakapan atau penilaian agent.',
-                size: 14,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
+        const _Hero('Progres terbaru.', size: 29),
+        const SizedBox(height: 10),
         if (_empty)
           const _Surface(
-            color: Color(0xFFF1F5FB),
+            color: _Colors.paleBlue,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Eyebrow('Belum ada aktivitas terbaru', color: _Colors.muted),
-                SizedBox(height: 5),
-                _Body(
-                  'Saat ada pemeriksaan baru, waktu, masukan, alasan, dan hasilnya akan tercatat di sini.',
-                  size: 15,
-                ),
+                Icon(Icons.hourglass_empty_rounded, size: 30, color: _Colors.indigo),
+                SizedBox(height: 8),
+                _Hero('Belum ada aktivitas', size: 18),
+                _Body('Aktivitas baru akan muncul di sini.', size: 13),
               ],
             ),
           )
         else
           const _Surface(
-            padding: EdgeInsets.all(12),
+            padding: EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ActivityEntry(
-                  time: '10.18',
-                  text: 'Profil, 2 artefak & syarat lowongan dibaca',
-                ),
-                _ActivityEntry(
-                  time: '10.19',
-                  text: '2 proyek · HTML/CSS/JavaScript.',
-                ),
-                _ActivityEntry(
-                  time: '10.20',
-                  text: '3 syarat · UI responsif sebagian.',
-                ),
-                _ActivityEntry(
-                  time: '10.21',
-                  text: 'Gap API · dashboard masih statis.',
-                ),
-                _ActivityEntry(
-                  time: '10.22',
-                  text: 'Mock API · 3 skenario · 45 mnt.',
-                ),
-                _ActivityEntry(
-                  time: '10.24',
-                  text: 'Menunggu izin · bukti tetap kamu kirim.',
-                ),
+                _ActivityEntry(time: '10.18', text: 'Profil dan bukti dibaca'),
+                _ActivityEntry(time: '10.19', text: '2 proyek ditemukan'),
+                _ActivityEntry(time: '10.20', text: '3 kebutuhan pekerjaan dipetakan'),
+                _ActivityEntry(time: '10.21', text: 'Kesenjangan API terdeteksi'),
+                _ActivityEntry(time: '10.22', text: 'Misi integrasi API disiapkan'),
+                _ActivityEntry(time: '10.24', text: 'Menunggu persetujuanmu'),
               ],
             ),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         _Surface(
-          color: const Color(0xFFFBF0D2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          color: _Colors.paleBlue,
+          child: Row(
             children: [
-              const _Eyebrow(
-                'Status layanan · simulasi lokal',
-                color: _Colors.gold,
-              ),
-              const SizedBox(height: 5),
-              const _Body(
-                'Tidak ada proses AI, pemeriksaan bukti, atau sinkronisasi employer. Semua tindakan penting menunggu persetujuan pengguna.',
-                size: 14,
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Mock service lokal; tidak ada pengiriman eksternal.',
-                style: TextStyle(
-                  fontFamily: 'SourceSans3',
-                  fontSize: 13,
-                  color: _Colors.red,
+              const Icon(Icons.info_outline_rounded, color: _Colors.indigo),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: _Body(
+                  'Simulasi lokal · bukan aktivitas AI langsung.',
+                  size: 13,
                 ),
+              ),
+              WorkflowStatus(
+                _paused ? 'DIJEDA' : 'MENUNGGU',
+                color: Colors.white,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(
+              child: OutlinedButton.icon(
                 onPressed: () => setState(() => _paused = !_paused),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(44),
-                  backgroundColor: _Colors.paleBlue,
-                  side: BorderSide.none,
-                  foregroundColor: _Colors.indigo,
-                ),
-                child: Text(
-                  _paused ? 'Lanjutkan (simulasi)' : 'Jeda agen (simulasi)',
-                ),
+                icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+                label: Text(_paused ? 'Lanjutkan' : 'Jeda Kiko'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: OutlinedButton(
+              child: OutlinedButton.icon(
                 onPressed: () => _pushProduct(
                   context,
                   SkillBridgeRouteNames.missionDetail,
                   const ProductRouteArgs(missionId: 'mock-api-45'),
                 ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(44),
-                  backgroundColor: _Colors.paleBlue,
-                  side: BorderSide.none,
-                  foregroundColor: _Colors.indigo,
-                ),
-                child: const Text('Tinjau misi'),
+                icon: const Icon(Icons.route_outlined),
+                label: const Text('Lihat misi'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        _Body(
-          _paused
-              ? 'Tampilan contoh dijeda secara lokal; service agent tidak menjalankan proses latar.'
-              : 'Mock service hanya menjawab ketika kamu mengirim permintaan.',
-          size: 14,
-        ),
-        const SizedBox(height: 6),
-        OutlinedButton(
+        TextButton(
           onPressed: () => setState(() => _empty = !_empty),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(44),
-            backgroundColor: _Colors.paleBlue,
-            foregroundColor: _Colors.indigo,
-            side: BorderSide.none,
-          ),
-          child: Text(
-            _empty ? 'Tampilkan riwayat contoh' : 'Lihat keadaan kosong (demo)',
-          ),
+          child: Text(_empty ? 'Tampilkan timeline' : 'Lihat keadaan kosong'),
         ),
-        const SizedBox(height: 5),
         OutlinedButton.icon(
           onPressed: () => _push(context, SkillBridgeRoutes.careerBridge),
-          icon: const Icon(Icons.chat_bubble_outline),
-          label: const Text('Mulai percakapan demo'),
+          icon: const Icon(Icons.auto_awesome_rounded),
+          label: const Text('Buka Kiko'),
         ),
       ],
     ),
@@ -3308,161 +3317,206 @@ class _ProfilePrivacyScreenState extends State<ProfilePrivacyScreen> {
   bool _consent = true;
   bool _paused = false;
   bool _cleared = false;
+
   @override
   Widget build(BuildContext context) => _Screen(
-    header: 'Profil & privasi',
+    header: 'Profil',
     selectedTab: 4,
-    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 18),
+    padding: SbSpacing.pagePadding(context, top: SbSpacing.md, bottom: 22),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          children: [
-            TextButton.icon(
-              onPressed: () => _push(context, SkillBridgeRoutes.activity),
-              icon: const Icon(Icons.history),
-              label: const Text('Aktivitas'),
-            ),
-            if (OrbitScope.maybeOf(context) != null) ...[
-              TextButton(
-                onPressed: () => openOrbit(context, OrbitPage.progress),
-                child: const Text('Progres saya'),
-              ),
-              TextButton(
-                onPressed: () => openOrbit(context, OrbitPage.portfolio),
-                child: const Text('Portofolio saya'),
-              ),
-            ],
-          ],
-        ),
-        const _Eyebrow('Akun & data contoh'),
-        const SizedBox(height: 6),
-        const _Hero('Profil & privasi.', size: 32),
-        const SizedBox(height: 3),
-        InkWell(
-          onTap: () => _push(context, SkillBridgeRoutes.careerGoal),
-          child: const Text(
-            'Nadia Putri · Sistem Informasi · UI\nLihat atau ubah tujuan karier',
-            style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
-              fontSize: 16,
-              height: 1.35,
-              color: _Colors.indigo,
-            ),
-          ),
-        ),
+        const _Eyebrow('AKUN · MODE DEMO'),
         const SizedBox(height: 8),
-        const _Surface(
-          color: _Colors.paleMint,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        _Surface(
+          color: _Colors.ink,
+          padding: const EdgeInsets.all(18),
+          child: Row(
             children: [
-              _Eyebrow('Data contoh yang dipakai'),
-              SizedBox(height: 5),
-              _Body(
-                'Profil Nadia, tujuan, dan dua proyek contoh dipakai untuk analisis gap. Lowongan publik Jadi-In jadi pembanding.',
-                size: 14,
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE5EDFF),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  size: 31,
+                  color: _Colors.indigo,
+                ),
+              ),
+              const SizedBox(width: 13),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Hero('Nadia Putri', dark: true, size: 20),
+                    SizedBox(height: 3),
+                    _Body(
+                      'Sistem Informasi · Frontend UI',
+                      size: 13,
+                      color: Color(0xFFDCE6F8),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Ubah tujuan karier',
+                onPressed: () => _push(context, SkillBridgeRoutes.careerGoal),
+                icon: const Icon(Icons.edit_outlined, color: Colors.white),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        const _Surface(
-          color: Color(0xFFF1F5FB),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Eyebrow('Tidak diakses atau dikirim', color: _Colors.ink),
-              SizedBox(height: 5),
-              _Body(
-                'Tanpa email, kontak, akses perangkat, akun kampus, atau portal rekrutmen.',
-                size: 14,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        const _Surface(
-          color: Color(0xFFF1F5FB),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Eyebrow('Kendali data · Simulasi', color: _Colors.ink),
-              SizedBox(height: 5),
-              _Body(
-                'Retensi: satu sesi demo. Tarik izin atau jeda kapan saja. Hapus mereset contoh dan mengosongkan riwayat.',
-                size: 14,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
-              child: OutlinedButton(
-                onPressed: () => setState(() => _consent = !_consent),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(44),
-                  backgroundColor: _Colors.paleBlue,
-                  foregroundColor: _Colors.indigo,
-                  side: BorderSide.none,
+              child: _Surface(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    _Hero('2', size: 23),
+                    _Body('Proyek contoh', size: 12),
+                  ],
                 ),
-                child: Text(_consent ? 'Tarik izin demo' : 'Beri izin demo'),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: OutlinedButton(
-                onPressed: () => setState(() => _paused = !_paused),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(44),
-                  backgroundColor: _Colors.paleBlue,
-                  foregroundColor: _Colors.indigo,
-                  side: BorderSide.none,
+              child: _Surface(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    _Hero('1/4', size: 23),
+                    _Body('Roadmap', size: 12),
+                  ],
                 ),
-                child: Text(
-                  _paused ? 'Lanjutkan (simulasi)' : 'Jeda agen (simulasi)',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _Surface(
+                color: _Colors.paleBlue,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Icon(Icons.shield_outlined, color: _Colors.indigo),
+                    SizedBox(height: 4),
+                    _Body('Privasi', size: 12),
+                    _Body('Aktif', color: _Colors.indigo, size: 12),
+                  ],
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 7),
-        OutlinedButton(
-          onPressed: _confirmDemoReset,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(44),
-            backgroundColor: const Color(0xFFF8E6E0),
-            foregroundColor: _Colors.red,
-            side: BorderSide.none,
+        const SizedBox(height: 16),
+        const _Eyebrow('PERJALANAN'),
+        _Surface(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _ProfileMenuItem(
+                icon: Icons.flag_outlined,
+                title: 'Tujuan karier',
+                subtitle: 'Frontend Engineer',
+                onTap: () => _push(context, SkillBridgeRoutes.careerGoal),
+              ),
+              const Divider(height: 1, indent: 56),
+              _ProfileMenuItem(
+                icon: Icons.folder_open_outlined,
+                title: 'Keterampilan & bukti',
+                subtitle: 'Kelola pengalaman dan proyek',
+                onTap: () => _push(context, SkillBridgeRoutes.evidenceReview),
+              ),
+              const Divider(height: 1, indent: 56),
+              _ProfileMenuItem(
+                icon: Icons.history_rounded,
+                title: 'Aktivitas',
+                subtitle: 'Riwayat progres dan keputusan',
+                onTap: () => _push(context, SkillBridgeRoutes.activity),
+              ),
+              if (OrbitScope.maybeOf(context) != null) ...[
+                const Divider(height: 1, indent: 56),
+                _ProfileMenuItem(
+                  icon: Icons.work_outline_rounded,
+                  title: 'Portofolio',
+                  subtitle: 'Lihat hasil pekerjaanmu',
+                  onTap: () => openOrbit(context, OrbitPage.portfolio),
+                ),
+              ],
+            ],
           ),
-          child: const Text('Simulasikan hapus data demo'),
         ),
-        const SizedBox(height: 6),
-        _Body(
-          _cleared
-              ? 'Simulasi: data demo direset untuk sesi ini.'
-              : _consent
-              ? 'Simulasi: izin contoh aktif; tidak ada data nyata.'
-              : 'Simulasi: izin ditarik. Tidak ada data nyata.',
-          size: 13,
-        ),
-        _Body(
-          _paused ? 'Simulasi: agen dijeda.' : 'Simulasi: agen menunggu izin.',
-          size: 13,
+        const SizedBox(height: 16),
+        const _Eyebrow('KENDALI & PRIVASI'),
+        _Surface(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          child: Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Izin demo',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(_consent ? 'Aktif untuk sesi ini' : 'Dinonaktifkan'),
+                value: _consent,
+                onChanged: (value) => setState(() => _consent = value),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Jeda aktivitas Kiko',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(_paused ? 'Dijeda' : 'Menunggu permintaan'),
+                value: _paused,
+                onChanged: (value) => setState(() => _paused = value),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
-        OutlinedButton(
-          onPressed: () => _replace(context, SkillBridgeRoutes.activity),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(44),
-            backgroundColor: _Colors.paleBlue,
-            foregroundColor: _Colors.indigo,
-            side: BorderSide.none,
+        _Surface(
+          color: _Colors.paleBlue,
+          child: Row(
+            children: const [
+              Icon(Icons.info_outline_rounded, color: _Colors.indigo),
+              SizedBox(width: 10),
+              Expanded(
+                child: _Body(
+                  'Mode demo memakai data contoh dan tidak mengirim tindakan ke layanan eksternal.',
+                  size: 13,
+                ),
+              ),
+            ],
           ),
-          child: const Text('Cara asisten AI SkillBridge bekerja'),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: _confirmDemoReset,
+          icon: const Icon(Icons.restart_alt_rounded),
+          label: const Text('Reset data demo'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            foregroundColor: _Colors.red,
+            side: const BorderSide(color: Color(0xFFE8C9CF)),
+          ),
+        ),
+        if (_cleared)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: _Body('Data contoh sesi ini sudah direset.', size: 12),
+          ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: () => _push(context, SkillBridgeRoutes.notifications),
+          icon: const Icon(Icons.notifications_none_rounded),
+          label: const Text('Notifikasi'),
         ),
       ],
     ),
@@ -3474,7 +3528,7 @@ class _ProfilePrivacyScreenState extends State<ProfilePrivacyScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Reset data demo?'),
         content: const Text(
-          'Ini hanya mengosongkan state contoh di layar. Tidak ada data akun atau server yang diubah.',
+          'Hanya data contoh di layar yang direset. Data server dan akun tidak berubah.',
         ),
         actions: [
           TextButton(
@@ -3497,6 +3551,43 @@ class _ProfilePrivacyScreenState extends State<ProfilePrivacyScreen> {
       });
     }
   }
+}
+
+class _ProfileMenuItem extends StatelessWidget {
+  const _ProfileMenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: _Colors.paleBlue,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: _Colors.indigo, size: 20),
+    ),
+    title: Text(
+      title,
+      style: const TextStyle(
+        fontFamily: 'SourceSans3',
+        fontWeight: FontWeight.w700,
+        color: _Colors.ink,
+      ),
+    ),
+    subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
+    trailing: const Icon(Icons.chevron_right_rounded),
+    onTap: onTap,
+  );
 }
 
 class UnknownDestinationScreen extends StatelessWidget {
