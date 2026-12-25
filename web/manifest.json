@@ -1,11 +1,11 @@
 {
-    "name": "skillbridge_flutter",
-    "short_name": "skillbridge_flutter",
+    "name": "SkillBridge AI",
+    "short_name": "SkillBridge",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F6F8FC",
+    "theme_color": "#2D5DD7",
+    "description": "Petakan keterampilan, susun roadmap, dan temukan peluang karier.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
