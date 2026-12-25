@@ -101,10 +101,61 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
             WorkflowHero('${mission.title}.', size: 30),
             const SizedBox(height: 5),
             WorkflowBody(
-              'Target ${mission.targetRole} · ${mission.isSample ? 'contoh lokal' : 'misi pengguna'}',
-              size: 15,
+              'Target · ${mission.targetRole}',
+              size: 13,
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: WorkflowCard(
+                    color: SbColors.paleBlue,
+                    padding: const EdgeInsets.all(11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.schedule_rounded, color: SbColors.indigo, size: 18),
+                        const SizedBox(height: 6),
+                        WorkflowHero('${mission.durationMinutes}m', size: 20),
+                        const WorkflowBody('Durasi', size: 11),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: WorkflowCard(
+                    padding: const EdgeInsets.all(11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.flag_outlined, color: SbColors.indigo, size: 18),
+                        const SizedBox(height: 6),
+                        WorkflowHero('${mission.objectives.length}', size: 20),
+                        const WorkflowBody('Target', size: 11),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: WorkflowCard(
+                    color: SbColors.paleMint,
+                    padding: const EdgeInsets.all(11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.task_alt_rounded, color: SbColors.teal, size: 18),
+                        const SizedBox(height: 6),
+                        WorkflowHero('${mission.requiredEvidence.length}', size: 20),
+                        const WorkflowBody('Bukti', size: 11),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
             WorkflowCard(
               color: SbColors.paleBlue,
               child: Column(
@@ -116,8 +167,9 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                   ),
                   const SizedBox(height: 5),
                   WorkflowBody(
-                    '${mission.rationale} Pilihan contoh · bukan rekomendasi AI aktif.',
-                    size: 14,
+                    '${mission.rationale} · contoh lokal.',
+                    size: 13,
+                    maxLines: 2,
                   ),
                 ],
               ),
@@ -132,10 +184,10 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                     'Hasil yang dapat ditinjau · ${mission.durationMinutes} menit',
                   ),
                   const SizedBox(height: 5),
-                  WorkflowBody(mission.description, size: 15),
+                  WorkflowBody(mission.description, size: 14, maxLines: 3),
                   const SizedBox(height: 5),
                   for (final objective in mission.objectives)
-                    WorkflowBody('• $objective', size: 14),
+                    WorkflowBody('• $objective', size: 13, maxLines: 2),
                 ],
               ),
             ),
@@ -147,7 +199,7 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
                   const WorkflowEyebrow('Kriteria bukti yang diminta'),
                   const SizedBox(height: 5),
                   for (final item in mission.requiredEvidence)
-                    WorkflowBody('• $item', size: 14),
+                    WorkflowBody('• $item', size: 13, maxLines: 2),
                   const SizedBox(height: 5),
                   const WorkflowBody(
                     'Bukti yang dikirim tidak otomatis memverifikasi kompetensi.',
@@ -434,7 +486,7 @@ class _MissionApprovalScreenState extends State<MissionApprovalScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  WorkflowBody('Rasional: ${record.rationale}', size: 14),
+                  WorkflowBody('Rasional: ${record.rationale}', size: 13, maxLines: 2),
                   const SizedBox(height: 3),
                   const WorkflowBody(
                     'Misi contoh · persetujuan hanya memulai simulasi lokal.',
@@ -456,7 +508,7 @@ class _MissionApprovalScreenState extends State<MissionApprovalScreen> {
                   ),
                   const SizedBox(height: 5),
                   for (final evidence in record.evidenceReferences)
-                    WorkflowBody('Bukti konteks: $evidence', size: 14),
+                    WorkflowBody('Bukti: $evidence', size: 13, maxLines: 2),
                 ],
               ),
             ),
