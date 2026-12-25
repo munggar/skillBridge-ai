@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use -- Flutter 3.50 deprecates the umbrella import during staged Material UI migration.
 import 'package:flutter/material.dart';
 
 /// Shared spacing and responsive page gutters for SkillBridge AI.
