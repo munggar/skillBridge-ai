@@ -93,6 +93,16 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
             (latest['created_at'] ?? '').toString(),
           ) > 0,
         );
+    final profileReady = name.isNotEmpty;
+    final goalReady = goal != null;
+    final skillsReady = count > 0;
+    final analysisReady = latest != null && !stale;
+    final completedJourney = [
+      profileReady,
+      goalReady,
+      skillsReady,
+      analysisReady,
+    ].where((done) => done).length;
     final setup = _profile != null &&
         (_profile!['privacy'] as Map?)?['domain'] == null &&
         (_profile!['headline'] ?? '') == '' &&
@@ -109,14 +119,23 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
 
     Widget metric(IconData icon, String value, String label) => Expanded(
       child: WorkflowCard(
-        padding: const EdgeInsets.all(13),
+        padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
+        color: const Color(0xFFFCFDFE),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: SbColors.teal, size: 20),
-            const SizedBox(height: 8),
-            WorkflowHero(value, size: 22),
-            WorkflowBody(label, size: 12),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: SbColors.paleBlue,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, color: SbColors.indigo, size: 18),
+            ),
+            const SizedBox(height: 9),
+            WorkflowHero(value, size: 23),
+            WorkflowBody(label, size: 11),
           ],
         ),
       ),
@@ -139,52 +158,94 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const WorkflowEyebrow('BERANDA'),
-          const SizedBox(height: 6),
-          WorkflowHero(name.isEmpty ? 'Selamat datang!' : 'Halo, $name.', size: 28),
-          const SizedBox(height: 3),
-          const WorkflowBody('Perjalanan kariermu, dalam satu tempat.', size: 13),
+          const SizedBox(height: 5),
+          WorkflowHero(name.isEmpty ? 'Selamat datang!' : 'Halo, $name.', size: 27),
           const SizedBox(height: 14),
           if (_loading && _profile == null)
-            const WorkflowLoadingState(message: 'Menyiapkan dashboard…'),
+            const WorkflowLoadingState(message: 'Menyiapkan beranda…'),
           if (_error case final error?)
             WorkflowErrorState(message: error, onRetry: _load),
           WorkflowCard(
-            color: SbColors.paleBlue,
+            color: const Color(0xFF20365A),
+            borderColor: const Color(0xFF20365A),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const WorkflowEyebrow('TUJUAN KARIER'),
-                const SizedBox(height: 5),
-                WorkflowHero(
-                  goal?['title']?.toString() ?? (_loading ? 'Memuat…' : 'Tentukan arah karier'),
-                  size: 21,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const WorkflowEyebrow(
+                            'TUJUAN KARIER',
+                            color: Color(0xFFBFD1F3),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            goal?['title']?.toString() ??
+                                (_loading ? 'Memuat tujuan…' : 'Tentukan tujuanmu'),
+                            style: const TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 20,
+                              height: 1.2,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          const Text(
+                            'Satu langkah kecil, progres nyata.',
+                            style: TextStyle(
+                              fontFamily: 'SourceSans3',
+                              fontSize: 12,
+                              color: Color(0xFFD5E0F2),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    WorkflowProgressRing(
+                      value: completedJourney / 4,
+                      label: '$completedJourney/4',
+                      color: const Color(0xFFA8C8FF),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 15),
                 WorkflowPrimaryButton(
                   label: next.$1,
                   onPressed: _loading ? null : () => _visit(next.$2),
+                  background: const Color(0xFF4D71C7),
+                  icon: Icons.arrow_forward_rounded,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 13),
+          WorkflowJourneyProgress(
+            title: 'Perjalanan karier',
+            subtitle: 'Tahap yang sudah kamu siapkan',
+            completed: completedJourney,
+            steps: const ['Profil', 'Tujuan', 'Skill', 'Analisis'],
+          ),
+          const SizedBox(height: 15),
+          const WorkflowEyebrow('RINGKASAN'),
+          const SizedBox(height: 8),
           Row(
             children: [
-              metric(Icons.psychology_alt_outlined, '$count', 'Skill tersimpan'),
+              metric(Icons.psychology_alt_outlined, '$count', 'Skill'),
               const SizedBox(width: 8),
-              metric(Icons.track_changes_outlined, goal == null ? '0' : '1', 'Tujuan aktif'),
+              metric(Icons.track_changes_outlined, goal == null ? '0' : '1', 'Tujuan'),
               const SizedBox(width: 8),
               metric(Icons.insights_outlined, '${_assessments.length}', 'Analisis'),
             ],
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: const [
-              Expanded(child: WorkflowEyebrow('JELAJAHI PERJALANAN')),
-              WorkflowStatus('AKUN AKTIF'),
-            ],
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 17),
+          const WorkflowEyebrow('AKSES CEPAT'),
+          const SizedBox(height: 7),
           WorkflowCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -192,21 +253,31 @@ class _ConnectedHomeScreenState extends State<ConnectedHomeScreen> {
                 for (final (i, action) in actions.indexed) ...[
                   if (i > 0) const Divider(height: 1, indent: 58),
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    dense: true,
+                    visualDensity: const VisualDensity(vertical: -1),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
                     leading: Container(
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
                         color: SbColors.paleBlue,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(13),
                       ),
-                      child: Icon(action.$2, color: SbColors.indigo, size: 20),
+                      child: Icon(action.$2, color: SbColors.indigo, size: 19),
                     ),
                     title: Text(
                       action.$1,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontFamily: 'SourceSans3',
+                        fontWeight: FontWeight.w700,
+                        color: SbColors.ink,
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15,
+                      color: SbColors.muted,
+                    ),
                     onTap: () => _visit(action.$3),
                   ),
                 ],
