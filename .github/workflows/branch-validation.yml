@@ -43,9 +43,13 @@ jobs:
         run: flutter analyze --no-pub
 
       - name: Run complete Flutter test suite
+        id: flutter_suite
+        continue-on-error: true
         run: flutter test --no-pub --reporter expanded
 
       - name: Build Web release with non-production public config
+        id: web_build
+        if: always()
         run: |
           flutter build web --release --no-pub \
             --dart-define=SUPABASE_URL=https://ljiugudlxckokjokgsag.supabase.co \
@@ -53,4 +57,30 @@ jobs:
             --dart-define=REQUIRE_BACKEND=true
 
       - name: Run repository Node utility tests
+        id: node_tests
+        if: always()
         run: node --test tool/catalog.test.mjs tool/release_auth.test.mjs
+
+      - name: Upload Flutter golden failure output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-golden-failures
+          path: test/failures/**
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail job if any validation step failed
+        if: always()
+        env:
+          FLUTTER_SUITE_OUTCOME: ${{ steps.flutter_suite.outcome }}
+          WEB_BUILD_OUTCOME: ${{ steps.web_build.outcome }}
+          NODE_TESTS_OUTCOME: ${{ steps.node_tests.outcome }}
+        run: |
+          failed=0
+          for outcome in "$FLUTTER_SUITE_OUTCOME" "$WEB_BUILD_OUTCOME" "$NODE_TESTS_OUTCOME"; do
+            if [ "$outcome" != "success" ]; then
+              failed=1
+            fi
+          done
+          exit "$failed"
