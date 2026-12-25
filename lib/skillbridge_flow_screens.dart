@@ -1683,6 +1683,82 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
     if (widget.analysisService != null) _loadGap();
   }
 
+  Widget _coverageOverview() {
+    final supported = _items.where((item) => item['coverage'] == 'supported').length;
+    final partial = _items.where((item) => item['coverage'] == 'partial').length;
+    final missing = _items.where((item) => item['coverage'] == 'missing').length;
+    if (_items.isEmpty) return const SizedBox.shrink();
+
+    Widget metric(String label, int value, Color color) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$value',
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'SourceSans3',
+              fontSize: 12,
+              color: _Colors.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return _Surface(
+      color: _Colors.paleBlue,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Eyebrow('RINGKASAN BUKTI'),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              metric('Didukung', supported, const Color(0xFF2F8A68)),
+              metric('Sebagian', partial, const Color(0xFFC18731)),
+              metric('Belum ada', missing, _Colors.muted),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height: 9,
+              child: Row(
+                children: [
+                  if (supported > 0)
+                    Expanded(
+                      flex: supported,
+                      child: Container(color: const Color(0xFF2F8A68)),
+                    ),
+                  if (partial > 0)
+                    Expanded(
+                      flex: partial,
+                      child: Container(color: const Color(0xFFC18731)),
+                    ),
+                  if (missing > 0)
+                    Expanded(
+                      flex: missing,
+                      child: Container(color: const Color(0xFFD8E0EC)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _loadGap() async {
     setState(() {
       _loading = true;
@@ -1726,7 +1802,8 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.analysisService != null) ...[
-          if (_loading) const WorkflowLoadingState(message: 'Memuat roadmap…'),
+          if (_loading)
+            const WorkflowLoadingState(message: 'Memuat skill gap…'),
           if (_error case final error?)
             _InlineBackendError(error, onRetry: _loadGap),
           if (!_loading && _items.isEmpty && _error == null)
@@ -1737,11 +1814,10 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
               ),
             ),
           if (_items.isNotEmpty) ...[
-            const _Hero('Prioritas latihanmu', size: 26),
-            const _Body(
-              'Bagian yang perlu bukti muncul lebih dulu. Tambahkan contoh kerja atau latih lewat roadmap.',
-              size: 15,
-            ),
+            const _Hero('Prioritas latihanmu.', size: 26),
+            _coverageOverview(),
+            const SizedBox(height: 8),
+            const _Body('Bagian yang belum didukung muncul lebih dulu.', size: 13),
             TextButton(
               onPressed: () => _push(context, SkillBridgeRoutes.skillAnalysis),
               child: const Text('Perbarui analisis'),
@@ -1756,8 +1832,12 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
                 'missing' => 'BELUM ADA BUKTI',
                 _ => 'PERLU TINJAUAN',
               },
-              detail:
-                  '${item['feedback'] ?? ''} ${(item['evidence'] as List? ?? const []).join(', ')}',
+              detail: [
+                if ('${item['feedback'] ?? ''}'.trim().isNotEmpty)
+                  '${item['feedback']}',
+                if ((item['evidence'] as List? ?? const []).isNotEmpty)
+                  (item['evidence'] as List).join(' · '),
+              ].join(' · '),
             ),
         ] else ...[
           const _Eyebrow('02 / Analisis contoh'),
@@ -1782,13 +1862,13 @@ class _SkillGapScreenState extends State<SkillGapScreen> {
           const _MatchRow(
             title: 'Integrasi API',
             status: 'BELUM ADA BUKTI',
-            detail: 'Dashboard masih menggunakan data statis.',
+            detail: 'Dashboard memakai data statis.',
           ),
           const SizedBox(height: 12),
           const _Surface(
             color: _Colors.paleBlue,
             child: _Body(
-              'Cocok = 1 · sebagian = 0,5 · belum ada = 0. Skor ringkasan bukan prediksi diterima.',
+              'Ringkasan bukti · bukan prediksi diterima.',
               size: 15,
             ),
           ),
