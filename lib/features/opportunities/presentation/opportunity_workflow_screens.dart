@@ -81,12 +81,13 @@ class _OpportunitySearchScreenState extends State<OpportunitySearchScreen> {
               : 'Peluang · data contoh lokal',
         ),
         const SizedBox(height: 6),
-        const WorkflowHero('Temukan peluang yang sesuai.', size: 30),
-        const SizedBox(height: 8),
+        const WorkflowHero('Cari peluang.', size: 29),
+        const SizedBox(height: 4),
         WorkflowBody(
           widget.store.connected
-              ? 'Cari berdasarkan jabatan, perusahaan, atau lokasi. Hasil diurutkan sesuai keterampilan dan tujuan karier.'
-              : 'Cari berdasarkan jabatan, perusahaan, atau keterampilan. Snapshot dan contoh sintetis ditandai agar tidak dianggap listing aktif.',
+              ? 'Jabatan, perusahaan, atau lokasi.'
+              : 'Data contoh · cek sumber sebelum melamar.',
+          size: 13,
         ),
         const SizedBox(height: 12),
         TextField(
@@ -192,14 +193,7 @@ class _OpportunitySearchScreenState extends State<OpportunitySearchScreen> {
           future: _results,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    semanticsLabel: 'Memuat peluang',
-                  ),
-                ),
-              );
+              return const WorkflowLoadingState(message: 'Mencari peluang…');
             }
             if (snapshot.hasError) {
               return WorkflowErrorState(
@@ -400,7 +394,17 @@ class _OpportunityResultCardState extends State<_OpportunityResultCard> {
           ],
         ),
         const SizedBox(height: 5),
-        WorkflowBody(widget.opportunity.summary, size: 14),
+        Text(
+          widget.opportunity.summary,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontFamily: 'SourceSans3',
+            fontSize: 14,
+            height: 1.4,
+            color: SbColors.muted,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 6,
@@ -473,12 +477,7 @@ class _OpportunityDetailScreenState extends State<OpportunityDetailScreen> {
       future: _opportunity,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(28),
-              child: CircularProgressIndicator(),
-            ),
-          );
+          return const WorkflowLoadingState(message: 'Memuat detail peluang…');
         }
         if (snapshot.hasError) {
           return WorkflowErrorState(
@@ -666,7 +665,7 @@ class SkillMatchingScreen extends StatelessWidget {
       future: store.opportunities.getById(opportunityId),
       builder: (context, opportunitySnapshot) {
         if (opportunitySnapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Memuat informasi posisi…');
         }
         if (opportunitySnapshot.hasError) {
           return WorkflowErrorState(
@@ -688,7 +687,7 @@ class SkillMatchingScreen extends StatelessWidget {
           future: store.skillEvidence.listForCurrentProfile(),
           builder: (context, evidenceSnapshot) {
             if (evidenceSnapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+              return const WorkflowLoadingState(message: 'Mencocokkan bukti…');
             }
             if (evidenceSnapshot.hasError) {
               return WorkflowErrorState(
@@ -722,7 +721,7 @@ class SkillMatchingScreen extends StatelessWidget {
                       : 'Bukti contoh · Nadia Putri',
                 ),
                 const SizedBox(height: 6),
-                const WorkflowHero('Cek kecocokan keterampilan.', size: 30),
+                const WorkflowHero('Kecocokan skill.', size: 29),
                 const SizedBox(height: 5),
                 WorkflowBody(
                   '${opportunity.title}\n${opportunity.company} · ${opportunity.location} · batas ${opportunity.deadline == null ? 'tidak tercantum' : _date(opportunity.deadline!)}',
@@ -734,20 +733,30 @@ class SkillMatchingScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const WorkflowEyebrow(
-                        'Cara membaca hasil',
-                        color: SbColors.indigo,
+                      const WorkflowEyebrow('RINGKASAN BUKTI', color: SbColors.indigo),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          _MatchCount(value: supported, label: 'Didukung', color: const Color(0xFF2C8A67)),
+                          const SizedBox(width: 8),
+                          _MatchCount(value: partial, label: 'Sebagian', color: const Color(0xFFD08A27)),
+                          const SizedBox(width: 8),
+                          _MatchCount(value: missing, label: 'Belum ada', color: const Color(0xFF8492A8)),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      const WorkflowBody(
-                        'Ini perbandingan bukti yang tersedia, bukan persentase kemampuan atau peluang diterima. Skill hanya dianggap didukung bila ada artefak terkait.',
-                        size: 14,
-                      ),
-                      const SizedBox(height: 6),
-                      WorkflowBody(
-                        '$supported didukung · $partial sebagian · $missing belum ada bukti',
-                        size: 14,
-                        color: SbColors.ink,
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: SizedBox(
+                          height: 9,
+                          child: Row(
+                            children: [
+                              if (supported > 0) Expanded(flex: supported, child: Container(color: const Color(0xFF2C8A67))),
+                              if (partial > 0) Expanded(flex: partial, child: Container(color: const Color(0xFFD08A27))),
+                              if (missing > 0) Expanded(flex: missing, child: Container(color: const Color(0xFFD8E0EC))),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -785,6 +794,53 @@ class SkillMatchingScreen extends StatelessWidget {
           },
         );
       },
+    ),
+  );
+}
+
+class _MatchCount extends StatelessWidget {
+  const _MatchCount({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  final int value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$value',
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'SourceSans3',
+              fontSize: 11,
+              color: SbColors.muted,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
