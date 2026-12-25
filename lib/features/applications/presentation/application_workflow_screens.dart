@@ -568,7 +568,7 @@ class _ApplicationApprovalScreenState extends State<ApplicationApprovalScreen> {
       future: _approval,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Memuat persetujuan…');
         }
         final approval = snapshot.data;
         if (snapshot.hasError || approval == null) {
@@ -811,7 +811,7 @@ class ApplicationTrackingScreen extends StatelessWidget {
       future: store.applications.list(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const WorkflowLoadingState(message: 'Memuat riwayat lamaran…');
         }
         if (snapshot.hasError) {
           return WorkflowErrorState(
