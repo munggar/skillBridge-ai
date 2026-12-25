@@ -1222,15 +1222,17 @@ class _CareerGoalSelectionScreenState extends State<CareerGoalSelectionScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_loadingGoal) const LinearProgressIndicator(),
+        if (_loadingGoal)
+          const WorkflowLoadingState(
+            message: 'Memuat tujuan karier…',
+            compact: true,
+          ),
         if (_error != null) _InlineBackendError(_error!, onRetry: _restoreGoal),
         const _Eyebrow('04 / Target peran'),
         const SizedBox(height: 8),
-        const _Hero('Tinjau tujuan karier'),
+        const _Hero('Pilih tujuan karier.'),
         const SizedBox(height: 8),
-        const _Body(
-          'Pilih satu peran. Kebutuhannya menjadi acuan analisis dan rencana belajarmu.',
-        ),
+        const _Body('Pilih satu peran untuk memulai roadmap.', size: 14),
         const SizedBox(height: 16),
         Semantics(
           button: true,
@@ -1486,14 +1488,13 @@ class _SkillAnalysisScreenState extends State<SkillAnalysisScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.analysisService != null) ...[
-          if (_loading) ...[
-            const LinearProgressIndicator(),
-            _Body(
-              _analyzing
-                  ? 'Kiko membandingkan catatanmu dengan kebutuhan pekerjaan…'
-                  : 'Memeriksa tujuan dan keterampilan…',
+          if (_loading)
+            WorkflowLoadingState(
+              message: _analyzing
+                  ? 'Kiko sedang menganalisis skill…'
+                  : 'Memeriksa profilmu…',
+              compact: true,
             ),
-          ],
           if (_error != null)
             Semantics(
               liveRegion: true,
@@ -2470,7 +2471,14 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
                           ),
                         ),
                         if (_savingId == milestone['id'])
-                          const CircularProgressIndicator()
+                          const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: _Colors.teal,
+                            ),
+                          )
                         else
                           IconButton(
                             tooltip: milestone['status'] == 'completed'
