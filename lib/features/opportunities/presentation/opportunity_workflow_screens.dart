@@ -342,13 +342,20 @@ class _OpportunityResultCardState extends State<_OpportunityResultCard> {
                         : SbColors.indigo,
                   ),
                   const SizedBox(height: 5),
-                  Text(
-                    widget.opportunity.title,
-                    style: const TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 22,
-                      height: 1.15,
-                      color: SbColors.ink,
+                  Hero(
+                    tag: 'opportunity-title-${widget.opportunity.id}',
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Text(
+                        widget.opportunity.title,
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 22,
+                          height: 1.15,
+                          fontWeight: FontWeight.w700,
+                          color: SbColors.ink,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -506,13 +513,20 @@ class _OpportunityDetailScreenState extends State<OpportunityDetailScreen> {
                     color: SbColors.mint,
                   ),
                   const SizedBox(height: 5),
-                  Text(
-                    opportunity.title,
-                    style: const TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 26,
-                      height: 1.12,
-                      color: Colors.white,
+                  Hero(
+                    tag: 'opportunity-title-${opportunity.id}',
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Text(
+                        opportunity.title,
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 26,
+                          height: 1.12,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 5),
